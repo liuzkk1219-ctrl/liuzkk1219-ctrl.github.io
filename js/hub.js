@@ -324,23 +324,6 @@
       });
     }
 
-    const guideBackdrop = document.getElementById("guideBackdrop");
-    const openGuideBtn = document.getElementById("openGuideBtn");
-    const closeGuideBtn = document.getElementById("closeGuideBtn");
-    const copySnippetBtn = document.getElementById("copySnippetBtn");
-    if (openGuideBtn && guideBackdrop) {
-      openGuideBtn.addEventListener("click", () => guideBackdrop.classList.remove("is-closed"));
-      closeGuideBtn.addEventListener("click", () => guideBackdrop.classList.add("is-closed"));
-      guideBackdrop.addEventListener("click", (e) => { if (e.target === guideBackdrop) guideBackdrop.classList.add("is-closed"); });
-      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !guideBackdrop.classList.contains("is-closed")) guideBackdrop.classList.add("is-closed"); });
-    }
-    if (copySnippetBtn) {
-      copySnippetBtn.addEventListener("click", () => {
-        const snippet = `{\n  id: "project-02",\n  folio: "02",\n  year: "2026",\n  category: "空间研究",\n  title: "你的新专题标题",\n  subtitle: "一句话说明核心议题与研究方法。",\n  location: "研究地点",\n  cover: "./assets/cover-02.jpg",\n  tags: ["标签一", "标签二"],\n  url: "https://liuzkk1219-ctrl.github.io/your-new-repo/"\n}`;
-        copyText(snippet, "已复制作品配置模板");
-      });
-    }
-
     document.addEventListener("pointerdown", (e) => {
       const el = e.target.closest(".pressable");
       if (!el) return;
