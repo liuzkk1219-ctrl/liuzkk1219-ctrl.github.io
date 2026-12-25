@@ -20,31 +20,31 @@
 
   <!-- Full-Width Sticky Translucent Apple Header -->
   <header class="sticky top-0 z-40 glass-header">
-    <div class="w-full max-w-[1600px] mx-auto px-5 sm:px-8 lg:px-14 h-16 flex items-center justify-between gap-4">
+    <div class="w-full max-w-[1600px] mx-auto px-4 sm:px-8 lg:px-14 h-16 flex items-center justify-between gap-2 sm:gap-4">
       <!-- Bespoke K App-Icon Brand -->
-      <a href="./" class="brand-link pressable flex items-center gap-3 shrink-0">
+      <a href="./" class="brand-link pressable flex items-center gap-2.5 shrink-0" aria-label="K · 柳志锟设计作品集">
         <img src="./assets/logo-k.svg" alt="K Logo" class="app-logo-mark w-9 h-9 rounded-[10px]" />
-        <div class="leading-tight">
+        <div class="leading-tight hidden sm:block">
           <div id="hdrName" class="font-display font-bold text-[15px] text-[#111111]">柳志锟</div>
-          <div class="text-[11px] text-[#6e6e73] hidden sm:block">设计作品集</div>
+          <div class="text-[11px] text-[#6e6e73]">设计作品集</div>
         </div>
       </a>
 
       <!-- Center View Mode Segmented Switch -->
-      <div class="seg-wrap" role="tablist" aria-label="视图切换">
+      <div class="seg-wrap shrink-0" role="tablist" aria-label="视图切换">
         <button type="button" data-view="gallery" class="seg-btn active" role="tab" aria-selected="true">展陈</button>
         <button type="button" data-view="index" class="seg-btn" role="tab" aria-selected="false">索引</button>
       </div>
 
       <!-- Right Minimal Controls -->
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="openAboutBtn" type="button" class="pressable px-3.5 py-2 rounded-full text-[13px] font-medium text-[#515154] hover:text-[#111111] hover:bg-black/[0.04] cursor-pointer">
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="openAboutBtn" type="button" class="pressable px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full text-xs sm:text-[13px] font-medium whitespace-nowrap text-[#515154] hover:text-[#111111] hover:bg-black/[0.04] cursor-pointer">
           关于
         </button>
-        <button id="openSearchBtn" type="button" class="pressable w-9 h-9 rounded-full bg-white/85 border border-black/10 text-[#515154] hover:border-black/25 hover:text-[#111111] flex items-center justify-center cursor-pointer" aria-label="快速搜索作品 (⌘K)" title="搜索 (⌘K)">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <button id="openSearchBtn" type="button" class="pressable w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/85 border border-black/10 text-[#515154] hover:border-black/25 hover:text-[#111111] flex items-center justify-center cursor-pointer" aria-label="快速搜索作品 (⌘K)" title="搜索 (⌘K)">
+          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
         </button>
-        <button id="shareHubBtn" type="button" class="pressable px-4 py-2 rounded-full bg-[#111111] text-white text-[13px] font-medium hover:bg-neutral-800 cursor-pointer">
+        <button id="shareHubBtn" type="button" class="pressable px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-[#111111] text-white text-xs sm:text-[13px] font-medium whitespace-nowrap hover:bg-neutral-800 cursor-pointer">
           分享
         </button>
       </div>
