@@ -312,17 +312,312 @@
       copyText(copyBtn.dataset.copyUrl, "已复制专题网站链接");
     });
 
-    const shareBtn = document.getElementById("shareHubBtn");
-    if (shareBtn) {
-      shareBtn.addEventListener("click", () => {
-        const url = window.location.href;
-        if (navigator.share) {
-          navigator.share({ title: document.title, url }).catch(() => copyText(url, "已复制作品集主页链接"));
-        } else {
-          copyText(url, "已复制作品集主页链接");
+    function initShareCardSheet() {
+      const backdrop = document.getElementById("shareBackdrop");
+      const openBtn = document.getElementById("shareHubBtn");
+      const closeBtn = document.getElementById("closeShareBtn");
+      const cardImg = document.getElementById("shareCardImg");
+      const downloadBtn = document.getElementById("downloadCardBtn");
+      const copyTextBtn = document.getElementById("copyWechatTextBtn");
+      const copyUrlBtn = document.getElementById("copyHubUrlBtn");
+      const wechatHint = document.getElementById("shareWechatHint");
+      if (!backdrop || !openBtn || !cardImg) return;
+
+      let cardTheme = "light";
+      let latestDataUrl = "";
+      const isWechat = /MicroMessenger/i.test(navigator.userAgent || "");
+      if (wechatHint && isWechat) {
+        wechatHint.textContent = "微信内长按上方卡片即可直接「发送给朋友」或保存相册";
+      }
+
+      function loadImage(src) {
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => resolve(null);
+          img.src = src;
+        });
+      }
+
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function wrapChineseText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+        const chars = Array.from(String(text || ""));
+        let line = "";
+        let curY = y;
+        let count = 0;
+        for (let i = 0; i < chars.length; i++) {
+          const test = line + chars[i];
+          if (ctx.measureText(test).width > maxWidth && line) {
+            count++;
+            if (maxLines && count >= maxLines) {
+              ctx.fillText(line.slice(0, -1) + "…", x, curY);
+              return curY + lineHeight;
+            }
+            ctx.fillText(line, x, curY);
+            line = chars[i];
+            curY += lineHeight;
+          } else {
+            line = test;
+          }
         }
+        if (line) ctx.fillText(line, x, curY);
+        return curY + lineHeight;
+      }
+
+      async function renderShareCard(theme) {
+        const W = 780, H = 1080;
+        const canvas = document.createElement("canvas");
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext("2d");
+
+        const isDark = theme === "dark";
+        const bg = isDark ? "#111111" : "#ffffff";
+        const fg = isDark ? "#f5f5f7" : "#111111";
+        const sub = isDark ? "#a1a1a6" : "#515154";
+        const muted = isDark ? "#6e6e73" : "#86868b";
+        const hairline = isDark ? "rgba(255,255,255,0.14)" : "rgba(17,17,17,0.12)";
+        const pad = 56;
+
+        // Card background
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle Swiss registration frame
+        ctx.strokeStyle = hairline;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(24, 24, W - 48, H - 48);
+
+        // 4 Corner precision ticks
+        const tick = 14;
+        ctx.strokeStyle = fg;
+        ctx.lineWidth = 2;
+        [[24, 24, 1, 1], [W - 24, 24, -1, 1], [24, H - 24, 1, -1], [W - 24, H - 24, -1, -1]].forEach(([cx, cy, dx, dy]) => {
+          ctx.beginPath();
+          ctx.moveTo(cx, cy + dy * tick);
+          ctx.lineTo(cx, cy);
+          ctx.lineTo(cx + dx * tick, cy);
+          ctx.stroke();
+        });
+
+        // Header: Monogram + Archive label
+        drawRoundedRect(ctx, pad, 56, 46, 46, 11);
+        ctx.fillStyle = fg;
+        ctx.fill();
+        ctx.fillStyle = bg;
+        ctx.font = '700 22px "Noto Serif SC", "Songti SC", Georgia, serif';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(author.monogram || "柳", pad + 23, 80);
+
+        ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
+        ctx.fillStyle = fg;
+        ctx.font = '600 16px -apple-system, BlinkMacSystemFont, "Inter", "Noto Sans SC", sans-serif';
+        ctx.fillText((author.enName || "LIU ZHIKUN") + " · PORTFOLIO", pad + 62, 76);
+        ctx.fillStyle = muted;
+        ctx.font = '500 13px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillText("ARCHIVE COLLECTION · 2026", pad + 62, 97);
+
+        ctx.textAlign = "right";
+        ctx.fillStyle = muted;
+        ctx.font = '500 13px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillText("NO. 0" + Math.max(1, projects.length), W - pad, 86);
+        ctx.textAlign = "left";
+
+        // Cover visual strip (monochrome aerial map)
+        const coverImg = await loadImage((projects[0] && projects[0].cover) || "./assets/cover-01.jpg");
+        const imgX = pad, imgY = 136, imgW = W - pad * 2, imgH = 290;
+        ctx.save();
+        drawRoundedRect(ctx, imgX, imgY, imgW, imgH, 18);
+        ctx.clip();
+        ctx.fillStyle = isDark ? "#1c1c1e" : "#ececef";
+        ctx.fillRect(imgX, imgY, imgW, imgH);
+        if (coverImg) {
+          const scale = Math.max(imgW / coverImg.width, imgH / coverImg.height);
+          const dw = coverImg.width * scale;
+          const dh = coverImg.height * scale;
+          const dx = imgX + (imgW - dw) / 2;
+          const dy = imgY + (imgH - dh) / 2;
+          ctx.filter = isDark ? "grayscale(100%) contrast(1.18) brightness(0.78)" : "grayscale(100%) contrast(1.08) brightness(0.97)";
+          ctx.drawImage(coverImg, dx, dy, dw, dh);
+          ctx.filter = "none";
+        }
+        // Subtle editorial vignette
+        const grad = ctx.createLinearGradient(0, imgY + imgH * 0.55, 0, imgY + imgH);
+        grad.addColorStop(0, "rgba(0,0,0,0)");
+        grad.addColorStop(1, "rgba(0,0,0,0.42)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(imgX, imgY, imgW, imgH);
+
+        // Badge inside cover
+        drawRoundedRect(ctx, imgX + 18, imgY + imgH - 46, 178, 28, 14);
+        ctx.fillStyle = "rgba(255,255,255,0.92)";
+        ctx.fill();
+        ctx.fillStyle = "#111111";
+        ctx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillText("FOLIO 01 · 实景航拍", imgX + 32, imgY + imgH - 28);
+        ctx.restore();
+
+        // Hairline border around cover
+        drawRoundedRect(ctx, imgX, imgY, imgW, imgH, 18);
+        ctx.strokeStyle = hairline;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // Editorial Title & Statement
+        ctx.fillStyle = muted;
+        ctx.font = '500 13px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillText(author.discipline || "LANDSCAPE ARCHITECTURE & URBAN SOCIOLOGY", pad, 474);
+
+        ctx.fillStyle = fg;
+        ctx.font = '700 44px "Noto Serif SC", "Songti SC", Georgia, serif';
+        ctx.fillText((author.name || "柳志锟") + " · 空间与社会研究", pad, 534);
+
+        ctx.fillStyle = sub;
+        ctx.font = '400 22px -apple-system, BlinkMacSystemFont, "Noto Sans SC", sans-serif';
+        const afterStmtY = wrapChineseText(ctx, author.statement || "", pad, 586, W - pad * 2, 36, 3);
+
+        // Featured Project Pill
+        const p0 = projects[0];
+        if (p0) {
+          const pillY = Math.max(708, afterStmtY + 14);
+          drawRoundedRect(ctx, pad, pillY, W - pad * 2, 64, 16);
+          ctx.fillStyle = isDark ? "rgba(255,255,255,0.06)" : "#f5f5f7";
+          ctx.fill();
+          ctx.strokeStyle = hairline;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          ctx.fillStyle = muted;
+          ctx.font = '600 13px ui-monospace, SFMono-Regular, Menlo, monospace';
+          ctx.fillText("FEATURED · 0" + (p0.folio || "1").replace(/^0/, ""), pad + 20, pillY + 26);
+
+          ctx.fillStyle = fg;
+          ctx.font = '600 19px -apple-system, BlinkMacSystemFont, "Noto Sans SC", sans-serif';
+          ctx.fillText(p0.title || "数字园 · 隐形边界", pad + 20, pillY + 51);
+
+          ctx.textAlign = "right";
+          ctx.fillStyle = muted;
+          ctx.font = '500 14px ui-monospace, SFMono-Regular, Menlo, monospace';
+          ctx.fillText("↗", W - pad - 20, pillY + 40);
+          ctx.textAlign = "left";
+        }
+
+        // Bottom Divider
+        const footY = 824;
+        ctx.strokeStyle = hairline;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(pad, footY);
+        ctx.lineTo(W - pad, footY);
+        ctx.stroke();
+
+        // Bottom Left Metadata
+        ctx.fillStyle = fg;
+        ctx.font = '600 19px -apple-system, BlinkMacSystemFont, "Noto Sans SC", sans-serif';
+        ctx.fillText(author.school || "厦门大学嘉庚学院 · 风景园林", pad, footY + 58);
+
+        ctx.fillStyle = muted;
+        ctx.font = '500 15px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillText("https://liuzkk1219-ctrl.github.io/", pad, footY + 94);
+
+        ctx.fillStyle = sub;
+        ctx.font = '400 16px -apple-system, BlinkMacSystemFont, "Noto Sans SC", sans-serif';
+        ctx.fillText("长按识别右侧二维码 · 在线浏览完整作品集", pad, footY + 136);
+
+        // Bottom Right QR Code
+        const qrImg = await loadImage("./assets/hub-qr.png");
+        const qrBox = 166;
+        const qrX = W - pad - qrBox;
+        const qrY = footY + 28;
+        drawRoundedRect(ctx, qrX, qrY, qrBox, qrBox, 16);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+        ctx.strokeStyle = isDark ? "rgba(255,255,255,0.22)" : "rgba(17,17,17,0.12)";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        if (qrImg) {
+          ctx.drawImage(qrImg, qrX + 10, qrY + 10, qrBox - 20, qrBox - 20);
+        }
+
+        latestDataUrl = canvas.toDataURL("image/png");
+        cardImg.src = latestDataUrl;
+      }
+
+      function openShare() {
+        backdrop.classList.remove("is-closed");
+        renderShareCard(cardTheme);
+      }
+
+      function closeShare() {
+        backdrop.classList.add("is-closed");
+      }
+
+      openBtn.addEventListener("click", openShare);
+      if (closeBtn) closeBtn.addEventListener("click", closeShare);
+      backdrop.addEventListener("click", (e) => { if (e.target === backdrop) closeShare(); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !backdrop.classList.contains("is-closed")) closeShare(); });
+
+      document.querySelectorAll(".share-theme-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          cardTheme = btn.dataset.cardTheme || "light";
+          document.querySelectorAll(".share-theme-btn").forEach(b => {
+            const act = b.dataset.cardTheme === cardTheme;
+            b.classList.toggle("active", act);
+            b.setAttribute("aria-selected", act ? "true" : "false");
+          });
+          renderShareCard(cardTheme);
+        });
       });
+
+      if (downloadBtn) {
+        downloadBtn.addEventListener("click", () => {
+          if (!latestDataUrl) return;
+          if (isWechat) {
+            showToast("请长按上方卡片直接保存或转发微信好友");
+            return;
+          }
+          const a = document.createElement("a");
+          a.href = latestDataUrl;
+          a.download = `柳志锟_设计作品集分享卡_${cardTheme === "dark" ? "黑卡" : "白卡"}.png`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          showToast("已保存高清黑白分享卡片");
+        });
+      }
+
+      if (copyTextBtn) {
+        copyTextBtn.addEventListener("click", () => {
+          const p0 = projects[0];
+          const text = [
+            `${author.name || "柳志锟"} · 空间与社会研究作品集`,
+            author.statement || "",
+            p0 ? `已收录专题：${p0.folio} ${p0.title}` : "",
+            `在线浏览：https://liuzkk1219-ctrl.github.io/`
+          ].filter(Boolean).join("\n");
+          copyText(text, "已复制微信推荐文案，可直接粘贴发送");
+        });
+      }
+
+      if (copyUrlBtn) {
+        copyUrlBtn.addEventListener("click", () => {
+          copyText("https://liuzkk1219-ctrl.github.io/", "已复制主页链接");
+        });
+      }
     }
+
+    initShareCardSheet();
 
     document.addEventListener("pointerdown", (e) => {
       const el = e.target.closest(".pressable");

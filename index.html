@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#f5f5f7" />
   <meta name="description" content="柳志锟 · 风景园林与城市社会学设计作品集集合入口" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="柳志锟 · 空间与社会研究作品集" />
+  <meta property="og:description" content="关注城市日常边缘、平台劳动与公共空间治理，收录《数字园 · 隐形边界》等独立专题研究网站。" />
+  <meta property="og:url" content="https://liuzkk1219-ctrl.github.io/" />
+  <meta property="og:image" content="https://liuzkk1219-ctrl.github.io/assets/cover-01.jpg" />
   <title>柳志锟 · 设计作品集</title>
   <link rel="preconnect" href="https://cdn.tailwindcss.com" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -106,6 +111,45 @@
         <button id="closeSearchBtn" type="button" class="text-[11px] font-mono-num px-2 py-0.5 rounded bg-[#f2f2f5] text-[#86868b] hover:text-[#111111] cursor-pointer">ESC</button>
       </div>
       <div id="searchResults" class="max-h-72 overflow-y-auto p-2 space-y-1"></div>
+    </div>
+  </div>
+
+  <!-- Share Card & WeChat-Friendly Share Sheet Modal -->
+  <div id="shareBackdrop" class="modal-backdrop is-closed fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-label="分享作品集主页">
+    <div class="modal-box w-full max-w-md bg-white rounded-[28px] border border-black/10 shadow-2xl p-5 sm:p-6 space-y-4 my-auto">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <div class="font-mono-num text-[10px] tracking-[0.16em] uppercase text-[#86868b]">SHARE CARD</div>
+          <h3 class="font-editorial text-base font-bold text-[#111111]">黑白分享卡片</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="seg-wrap" role="tablist" aria-label="卡片风格">
+            <button type="button" data-card-theme="light" class="share-theme-btn seg-btn active" role="tab" aria-selected="true">白卡</button>
+            <button type="button" data-card-theme="dark" class="share-theme-btn seg-btn" role="tab" aria-selected="false">黑卡</button>
+          </div>
+          <button id="closeShareBtn" type="button" class="pressable w-8 h-8 rounded-full bg-[#f2f2f5] text-[#111111] flex items-center justify-center text-xs hover:bg-[#e5e5ea] cursor-pointer" aria-label="关闭">✕</button>
+        </div>
+      </div>
+
+      <!-- Rendered High-Res PNG Image (Supports Native WeChat Long-Press Forward/Save) -->
+      <div class="rounded-2xl bg-[#f2f2f5] p-3 flex flex-col items-center justify-center">
+        <img id="shareCardImg" alt="柳志锟设计作品集黑白分享卡片" class="w-full max-w-[270px] rounded-xl shadow-[0_14px_34px_-12px_rgba(0,0,0,0.22)] select-auto" />
+        <p id="shareWechatHint" class="mt-2.5 text-[11px] text-[#86868b] text-center">长按上方卡片可直接转发微信好友或保存相册</p>
+      </div>
+
+      <!-- Reliable Cross-Platform Actions -->
+      <div class="grid grid-cols-2 gap-2">
+        <button id="downloadCardBtn" type="button" class="pressable col-span-2 py-2.5 px-4 rounded-full bg-[#111111] text-white text-xs font-semibold hover:bg-neutral-800 cursor-pointer flex items-center justify-center gap-1.5">
+          <span>保存黑白卡片 PNG</span>
+          <span class="opacity-70">↓</span>
+        </button>
+        <button id="copyWechatTextBtn" type="button" class="pressable py-2.5 px-3 rounded-full bg-[#f2f2f5] text-[#111111] text-xs font-medium hover:bg-[#e5e5ea] cursor-pointer">
+          复制微信推荐文案
+        </button>
+        <button id="copyHubUrlBtn" type="button" class="pressable py-2.5 px-3 rounded-full bg-[#f2f2f5] text-[#111111] text-xs font-medium hover:bg-[#e5e5ea] cursor-pointer">
+          复制主页链接
+        </button>
+      </div>
     </div>
   </div>
 
