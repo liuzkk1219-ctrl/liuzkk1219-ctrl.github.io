@@ -104,13 +104,19 @@
       const isSingle = list.length === 1;
       container.className = isSingle ? "grid grid-cols-1 gap-5" : "grid grid-cols-1 md:grid-cols-2 gap-5";
       container.innerHTML = list.map((p, idx) => {
+        const drawingCount = Array.isArray(p.drawings) ? p.drawings.length : 0;
+        const galleryUrl = `./gallery.html?project=${encodeURIComponent(p.id)}`;
         const tagsHtml = (p.tags || []).map(t => `<span class="px-2.5 py-0.5 rounded-full bg-[#f2f2f5] text-[#424245] text-[11px] font-mono-num">${esc(t)}</span>`).join("");
+        const coverInner = `
+          <img src="${esc(p.cover)}" alt="${esc(p.title)}" class="cover-img w-full h-full object-cover" loading="lazy" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent"></div>
+          <span class="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full bg-white/92 backdrop-blur text-[10px] font-mono-num font-semibold text-[#111111]">FOLIO ${esc(p.folio || String(idx + 1).padStart(2, "0"))} · ${esc(p.year)}</span>
+          ${drawingCount > 0 ? `<span class="absolute bottom-3.5 left-3.5 px-3 py-1 rounded-full bg-[#111111]/85 backdrop-blur text-[10px] font-medium text-white flex items-center gap-1.5"><span>完整设计图纸 · ${drawingCount} 张 A1</span><span class="opacity-70">↗</span></span>` : ""}
+        `;
         const coverBlock = p.cover
-          ? `<div class="relative ${isSingle ? "md:w-[44%] min-h-[210px] md:min-h-full" : "h-48"} bg-[#ececef] overflow-hidden shrink-0">
-              <img src="${esc(p.cover)}" alt="${esc(p.title)}" class="cover-img w-full h-full object-cover" loading="lazy" />
-              <div class="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent"></div>
-              <span class="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full bg-white/90 backdrop-blur text-[10px] font-mono-num font-semibold text-[#111111]">FOLIO ${esc(p.folio || String(idx + 1).padStart(2, "0"))} · ${esc(p.year)}</span>
-            </div>`
+          ? (drawingCount > 0
+              ? `<a href="${galleryUrl}" class="block relative ${isSingle ? "md:w-[44%] min-h-[220px] md:min-h-full" : "h-52"} bg-[#ececef] overflow-hidden shrink-0" aria-label="打开 ${esc(p.title)} 设计图纸画廊">${coverInner}</a>`
+              : `<div class="relative ${isSingle ? "md:w-[44%] min-h-[220px] md:min-h-full" : "h-52"} bg-[#ececef] overflow-hidden shrink-0">${coverInner}</div>`)
           : "";
         return `
           <article class="project-card ${isSingle ? "md:flex md:items-stretch" : "flex flex-col"} reveal" style="animation-delay:${idx * 0.05}s">
@@ -128,12 +134,21 @@
                 <div class="mt-4 flex flex-wrap gap-1.5">${tagsHtml}</div>
               </div>
 
-              <div class="pt-4 border-t border-black/[0.06] flex items-center justify-between gap-3">
+              <div class="pt-4 border-t border-black/[0.06] flex flex-wrap items-center justify-between gap-2.5">
                 <button type="button" data-copy-url="${esc(p.url)}" class="pressable text-xs text-[#86868b] hover:text-[#111111] transition cursor-pointer">复制链接</button>
-                <a href="${esc(p.url)}" class="pressable inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#111111] text-white text-xs font-medium hover:bg-neutral-800">
-                  <span>进入专题网站</span>
-                  <span>↗</span>
-                </a>
+                <div class="flex flex-wrap items-center gap-2">
+                  ${drawingCount > 0 ? `
+                    <a href="${galleryUrl}" class="pressable inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#f2f2f5] text-[#111111] text-xs font-semibold hover:bg-[#e5e5ea]">
+                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/></svg>
+                      <span>设计图纸画廊</span>
+                      <span class="font-mono-num text-[10px] px-1.5 py-0.5 rounded-full bg-white text-[#424245]">${drawingCount}</span>
+                    </a>
+                  ` : ""}
+                  <a href="${esc(p.url)}" class="pressable inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#111111] text-white text-xs font-medium hover:bg-neutral-800">
+                    <span>进入专题网站</span>
+                    <span>↗</span>
+                  </a>
+                </div>
               </div>
             </div>
           </article>
@@ -141,21 +156,28 @@
       }).join("");
     } else {
       container.className = "space-y-2.5";
-      container.innerHTML = list.map((p, idx) => `
-        <a href="${esc(p.url)}" class="index-row pressable p-4 sm:px-6 sm:py-5 flex items-center justify-between gap-4 reveal" style="animation-delay:${idx * 0.04}s">
-          <div class="flex items-start sm:items-center gap-4 min-w-0">
-            <span class="font-mono-num text-xs font-semibold text-[#86868b] pt-1 sm:pt-0 shrink-0">${esc(p.folio || String(idx + 1).padStart(2, "0"))}</span>
-            <div class="min-w-0">
-              <div class="flex flex-wrap items-center gap-2">
-                <h3 class="font-editorial text-base sm:text-lg font-bold text-[#111111] truncate">${esc(p.title)}</h3>
-                <span class="px-2 py-0.5 rounded-full bg-[#f2f2f5] text-[10px] font-mono-num text-[#424245]">${esc(p.year)}</span>
+      container.innerHTML = list.map((p, idx) => {
+        const drawingCount = Array.isArray(p.drawings) ? p.drawings.length : 0;
+        const galleryUrl = `./gallery.html?project=${encodeURIComponent(p.id)}`;
+        return `
+          <div class="index-row p-4 sm:px-6 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 reveal" style="animation-delay:${idx * 0.04}s">
+            <a href="${esc(p.url)}" class="flex items-start sm:items-center gap-4 min-w-0 flex-1 group">
+              <span class="font-mono-num text-xs font-semibold text-[#86868b] pt-1 sm:pt-0 shrink-0">${esc(p.folio || String(idx + 1).padStart(2, "0"))}</span>
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="font-editorial text-base sm:text-lg font-bold text-[#111111] group-hover:underline underline-offset-4 truncate">${esc(p.title)}</h3>
+                  <span class="px-2 py-0.5 rounded-full bg-[#f2f2f5] text-[10px] font-mono-num text-[#424245]">${esc(p.year)}</span>
+                </div>
+                <p class="text-xs text-[#86868b] mt-1 line-clamp-1">${esc(p.subtitle)}</p>
               </div>
-              <p class="text-xs text-[#86868b] mt-1 line-clamp-1">${esc(p.subtitle)}</p>
+            </a>
+            <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+              ${drawingCount > 0 ? `<a href="${galleryUrl}" class="pressable px-3 py-1.5 rounded-full bg-[#f2f2f5] text-[#111111] text-[11px] font-semibold hover:bg-[#e5e5ea]">图纸画廊 (${drawingCount})</a>` : ""}
+              <a href="${esc(p.url)}" class="card-arrow pressable shrink-0" aria-label="进入 ${esc(p.title)}">↗</a>
             </div>
           </div>
-          <span class="card-arrow shrink-0">↗</span>
-        </a>
-      `).join("");
+        `;
+      }).join("");
     }
   }
 

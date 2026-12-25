@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f5f5f7" />
+  <meta name="description" content="设计图纸画廊 · 支持渐进式高清加载、无级缩放与细节漫游" />
+  <title>设计图纸画廊 · 柳志锟作品集</title>
+  <link rel="preconnect" href="https://cdn.tailwindcss.com" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="stylesheet" href="./styles/hub.css" />
+  <style>
+    .board-frame {
+      position: relative;
+      background: #ececef;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      box-shadow: 0 10px 30px -16px rgba(0, 0, 0, 0.14);
+      transition: transform 0.34s var(--ease-apple), box-shadow 0.34s var(--ease-apple), border-color 0.24s ease;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .board-card:hover .board-frame {
+        transform: translateY(-3px);
+        border-color: rgba(17, 17, 17, 0.22);
+        box-shadow: 0 24px 48px -22px rgba(0, 0, 0, 0.22);
+      }
+      .board-card:hover .board-zoom-pill {
+        background: #111111;
+        color: #ffffff;
+      }
+    }
+    .shimmer-bg {
+      background: linear-gradient(110deg, #ececef 25%, #f5f5f7 50%, #ececef 75%);
+      background-size: 200% 100%;
+      animation: shimmerMove 1.4s ease-in-out infinite;
+    }
+    @keyframes shimmerMove {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Fullscreen Deep-Zoom Architectural Lightbox */
+    #dzLightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      display: flex;
+      flex-direction: column;
+      background: #111111;
+      color: #f5f5f7;
+      transition: opacity 0.26s var(--ease-apple);
+    }
+    #dzLightbox.wall-light {
+      background: #ececef;
+      color: #111111;
+    }
+    #dzLightbox.is-closed {
+      opacity: 0;
+      pointer-events: none;
+    }
+    #dzStage {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+      touch-action: none;
+      cursor: grab;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #dzStage.is-dragging { cursor: grabbing; }
+    #dzTransform {
+      transform-origin: center center;
+      will-change: transform;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #dzTransform.smooth-cam {
+      transition: transform 0.34s var(--ease-apple);
+    }
+    #dzImg {
+      max-width: 90vw;
+      max-height: calc(100vh - 150px);
+      width: auto;
+      height: auto;
+      border-radius: 6px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.42);
+      user-select: none;
+      -webkit-user-drag: none;
+      pointer-events: none;
+    }
+    #dzLightbox.wall-light #dzImg {
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.16);
+    }
+    .dz-glass {
+      background: rgba(24, 24, 27, 0.78);
+      backdrop-filter: saturate(180%) blur(18px);
+      -webkit-backdrop-filter: saturate(180%) blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #f5f5f7;
+    }
+    #dzLightbox.wall-light .dz-glass {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(0, 0, 0, 0.09);
+      color: #111111;
+    }
+
+    /* Minimap Navigator (Desktop when zoomed) */
+    #dzMinimap {
+      position: absolute;
+      right: 18px;
+      bottom: 84px;
+      width: 96px;
+      border-radius: 12px;
+      overflow: hidden;
+      padding: 4px;
+      z-index: 20;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.24s ease, transform 0.24s var(--ease-apple);
+    }
+    #dzMinimap.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+    #dzMiniViewport {
+      position: absolute;
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55);
+      border-radius: 2px;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Sticky Translucent Header -->
+  <header class="sticky top-0 z-40 glass-header">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <a href="./" class="pressable inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/85 border border-black/10 text-xs font-medium text-[#111111] hover:border-black/25 shrink-0">
+          <span>←</span>
+          <span>作品集</span>
+        </a>
+        <span class="text-black/15 hidden sm:inline">/</span>
+        <span id="galHeaderTitle" class="font-editorial font-bold text-sm text-[#111111] truncate">设计图纸画廊</span>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="shareGalleryBtn" type="button" class="pressable px-3 py-1.5 rounded-full bg-white/85 border border-black/10 text-xs text-[#424245] hover:text-[#111111] hover:border-black/25 cursor-pointer">
+          复制画廊链接
+        </button>
+        <a id="galSiteLink" href="./" class="pressable hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#111111] text-white text-xs font-medium hover:bg-neutral-800">
+          <span>专题网站</span>
+          <span>↗</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-7 sm:py-12 space-y-8">
+    <!-- Project Intro Banner -->
+    <section class="hub-card p-6 sm:p-9 reveal">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-num text-[#86868b]">
+        <span id="galMetaFolio">FOLIO 01 · 2026</span>
+        <span id="galMetaCount">A1 完整设计图纸</span>
+      </div>
+      <h1 id="galTitle" class="mt-3 font-editorial text-2xl sm:text-4xl font-bold text-[#111111] tracking-tight"></h1>
+      <p id="galSubtitle" class="mt-3 text-xs sm:text-sm text-[#424245] leading-relaxed max-w-2xl"></p>
+
+      <div class="mt-6 pt-4 border-t border-black/[0.06] flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2 text-[11px] text-[#86868b]">
+          <span class="px-2.5 py-1 rounded-full bg-[#f2f2f5] text-[#424245]">点击任意图版进入超清漫游</span>
+          <span class="hidden sm:inline px-2.5 py-1 rounded-full bg-[#f2f2f5] text-[#424245]">支持滚轮 / 双指无级缩放 · 自动升级 3400px 超清图</span>
+        </div>
+        <a id="galSiteLinkMobile" href="./" class="pressable sm:hidden inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#111111] text-white text-xs font-medium">
+          <span>访问专题网站 ↗</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Exhibition Boards Grid -->
+    <section id="boardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6 reveal reveal-d1"></section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-black/[0.06] bg-white/60 backdrop-blur mt-10">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[#86868b]">
+      <span id="galFooterAuthor">柳志锟 · 厦门大学嘉庚学院风景园林</span>
+      <span class="font-mono-num tracking-wider">DRAWING GALLERY · HIGH-RES VIEWER</span>
+    </div>
+  </footer>
+
+  <!-- Fullscreen Precision Deep-Zoom Lightbox -->
+  <div id="dzLightbox" class="is-closed" role="dialog" aria-modal="true" aria-label="高清图纸查看器">
+    <!-- Top Bar -->
+    <div class="relative z-20 px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <div class="min-w-0 flex items-center gap-2.5">
+        <span id="dzBoardIndex" class="font-mono-num text-[11px] px-2.5 py-1 rounded-full dz-glass shrink-0">01 / 02</span>
+        <div class="min-w-0">
+          <div id="dzBoardTitle" class="text-xs sm:text-sm font-semibold truncate"></div>
+          <div id="dzHdBadge" class="text-[10px] font-mono-num opacity-65 mt-0.5">秒开预览 · 正在加载超清原图…</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="dzWallToggleBtn" type="button" class="pressable dz-glass px-3 py-1.5 rounded-full text-[11px] font-medium cursor-pointer" title="切换展墙背景">
+          浅灰展墙
+        </button>
+        <button id="dzCloseBtn" type="button" class="pressable dz-glass w-9 h-9 rounded-full flex items-center justify-center text-sm cursor-pointer" aria-label="关闭高清看图">✕</button>
+      </div>
+    </div>
+
+    <!-- Interactive Pan/Zoom Stage -->
+    <div id="dzStage">
+      <div id="dzTransform">
+        <img id="dzImg" alt="高清设计图纸" draggable="false" />
+      </div>
+
+      <!-- Desktop Minimap -->
+      <div id="dzMinimap" class="dz-glass hidden sm:block">
+        <div class="relative w-full">
+          <img id="dzMiniImg" alt="缩略导航" class="w-full h-auto block rounded-md opacity-90" />
+          <div id="dzMiniViewport"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating Bottom Control Dock -->
+    <div class="relative z-20 px-4 pb-5 pt-2 flex items-center justify-center">
+      <div class="dz-glass rounded-full px-2.5 py-1.5 flex items-center gap-1 sm:gap-1.5 shadow-2xl">
+        <button id="dzPrevBtn" type="button" class="pressable w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center text-xs cursor-pointer" aria-label="上一张图纸">←</button>
+        <div class="h-4 w-px bg-current opacity-15 mx-0.5"></div>
+        <button id="dzZoomOutBtn" type="button" class="pressable w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center text-sm font-semibold cursor-pointer" aria-label="缩小">−</button>
+        <button id="dzZoomResetBtn" type="button" class="pressable px-2.5 h-8 rounded-full hover:bg-white/10 font-mono-num text-[11px] font-medium cursor-pointer" title="恢复适应屏幕">100%</button>
+        <button id="dzZoomInBtn" type="button" class="pressable w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center text-sm font-semibold cursor-pointer" aria-label="放大">+</button>
+        <div class="h-4 w-px bg-current opacity-15 mx-0.5"></div>
+        <button id="dzDetailBtn" type="button" class="pressable px-3 h-8 rounded-full hover:bg-white/10 text-[11px] font-medium cursor-pointer">细节放大</button>
+        <button id="dzNextBtn" type="button" class="pressable w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center text-xs cursor-pointer" aria-label="下一张图纸">→</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastWrap" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[80] pointer-events-none flex flex-col items-center gap-2"></div>
+
+  <script src="./data/projects.config.js"></script>
+  <script src="./js/gallery.js"></script>
+</body>
+</html>
