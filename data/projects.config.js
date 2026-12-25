@@ -8,34 +8,34 @@
  */
 window.HUB_CONFIG = {
   author: {
-    monogram: "柳",
+    monogram: "K",
     name: "柳志锟",
-    enName: "LIU ZHIKUN",
-    role: "风景园林 · 空间与社会研究",
-    discipline: "LANDSCAPE ARCHITECTURE & URBAN SOCIOLOGY",
+    enName: "K · LIU ZHIKUN",
+    role: "空间 · 景观 · 社会研究",
+    discipline: "LANDSCAPE & SPATIAL RESEARCH",
     school: "厦门大学嘉庚学院 · 风景园林",
     id: "LSA23007",
-    statement: "关注城市日常边缘、平台劳动与公共空间治理，以田野调查、交互式制图与轻干预景观，持续记录并回应真实的空间边界议题。"
+    statement: "关注城市日常边缘与公共空间治理，以田野调查、交互制图与轻干预景观，回应真实的边界议题。"
   },
   projects: [
     {
       id: "shuziyuan-01",
       folio: "01",
       year: "2026",
-      category: "田野档案 · 景观设计",
-      title: "林间驿 · 数字园隐形边界",
-      subtitle: "封闭式校园边界上的骑手中转与林地更新——主楼群 5 号楼北侧 2 公顷林地的社会学田野档案、3D 折纸地图与完整 A1 景观设计图纸。",
-      location: "厦门大学漳州校区 · 2 公顷林地",
+      category: "景观设计 · 田野档案",
+      title: "林间驿 · 数字园",
+      subtitle: "封闭式校园边界上的骑手中转与林地更新。",
+      location: "厦门 · 2 公顷林地",
       cover: "./assets/cover-01.jpg",
-      tags: ["社会学田野", "校园软边界", "A1 完整图纸", "交互式制图"],
+      tags: ["社会学田野", "校园软边界", "A1 图纸"],
       url: "https://liuzkk1219-ctrl.github.io/shuziyuan-boundary-archive/",
       drawings: [
         {
           id: "board-01",
           index: "01",
           title: "林间驿｜设计说明、场地分析、总平面与分层轴测",
-          spec: "A1 竖版 · 594×841mm · 01/02",
-          caption: "包含 01 设计说明、02 场地分析、03 人群分析、04 场地调研、05 总平面图与 06 分层轴测图。",
+          spec: "A1 竖版 · 01/02",
+          caption: "场地分析、人群分析、总平面图与分层轴测图。",
           preview: "./assets/drawings/shuziyuan-01/board-01-preview.webp",
           hd: "./assets/drawings/shuziyuan-01/board-01-hd.webp",
           width: 3400,
@@ -45,8 +45,8 @@ window.HUB_CONFIG = {
           id: "board-02",
           index: "02",
           title: "林间驿｜空间场景、节点详图、林缘剖面与运营试行",
-          spec: "A1 竖版 · 594×841mm · 02/02",
-          caption: "包含 01–05 空间场景渲染、07 交接雨棚/林缘观鸟屏/雨水花园详图、林缘长剖面与 08 运营试行机制。",
+          spec: "A1 竖版 · 02/02",
+          caption: "空间意向、交接雨棚与雨水花园详图、林缘长剖面。",
           preview: "./assets/drawings/shuziyuan-01/board-02-preview.webp",
           hd: "./assets/drawings/shuziyuan-01/board-02-hd.webp",
           width: 3400,

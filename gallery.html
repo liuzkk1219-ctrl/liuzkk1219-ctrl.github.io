@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#f5f5f7" />
   <meta name="description" content="设计图纸画廊 · 支持渐进式高清加载、无级缩放与细节漫游" />
-  <title>设计图纸画廊 · 柳志锟作品集</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/logo-k.svg" />
+  <title>设计图纸画廊 · K 作品集</title>
   <link rel="preconnect" href="https://cdn.tailwindcss.com" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="stylesheet" href="./styles/hub.css" />
@@ -13,17 +14,17 @@
     .board-frame {
       position: relative;
       background: #ececef;
-      border-radius: 20px;
+      border-radius: 22px;
       overflow: hidden;
       border: 1px solid rgba(0, 0, 0, 0.08);
-      box-shadow: 0 10px 30px -16px rgba(0, 0, 0, 0.14);
+      box-shadow: 0 12px 32px -16px rgba(0, 0, 0, 0.14);
       transition: transform 0.34s var(--ease-apple), box-shadow 0.34s var(--ease-apple), border-color 0.24s ease;
     }
     @media (hover: hover) and (pointer: fine) {
       .board-card:hover .board-frame {
-        transform: translateY(-3px);
+        transform: translateY(-4px);
         border-color: rgba(17, 17, 17, 0.22);
-        box-shadow: 0 24px 48px -22px rgba(0, 0, 0, 0.22);
+        box-shadow: 0 26px 52px -22px rgba(0, 0, 0, 0.22);
       }
       .board-card:hover .board-zoom-pill {
         background: #111111;
@@ -138,23 +139,23 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Sticky Translucent Header -->
+  <!-- Full-Width Sticky Translucent Header -->
   <header class="sticky top-0 z-40 glass-header">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <a href="./" class="pressable inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/85 border border-black/10 text-xs font-medium text-[#111111] hover:border-black/25 shrink-0">
-          <span>←</span>
-          <span>作品集</span>
+    <div class="w-full max-w-[1600px] mx-auto px-5 sm:px-8 lg:px-14 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="./" class="brand-link pressable inline-flex items-center gap-2 shrink-0" aria-label="返回作品集">
+          <img src="./assets/logo-k.svg" alt="K Logo" class="app-logo-mark w-8 h-8 rounded-[9px]" />
+          <span class="text-xs font-medium text-[#515154] hover:text-[#111111]">← 返回</span>
         </a>
         <span class="text-black/15 hidden sm:inline">/</span>
-        <span id="galHeaderTitle" class="font-editorial font-bold text-sm text-[#111111] truncate">设计图纸画廊</span>
+        <span id="galHeaderTitle" class="font-display font-semibold text-sm text-[#111111] truncate">设计图纸画廊</span>
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <button id="shareGalleryBtn" type="button" class="pressable px-3 py-1.5 rounded-full bg-white/85 border border-black/10 text-xs text-[#424245] hover:text-[#111111] hover:border-black/25 cursor-pointer">
-          复制画廊链接
+        <button id="shareGalleryBtn" type="button" class="pressable px-3.5 py-2 rounded-full bg-white/85 border border-black/10 text-xs text-[#515154] hover:text-[#111111] hover:border-black/25 cursor-pointer">
+          复制链接
         </button>
-        <a id="galSiteLink" href="./" class="pressable hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#111111] text-white text-xs font-medium hover:bg-neutral-800">
+        <a id="galSiteLink" href="./" class="pressable hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#111111] text-white text-xs font-medium hover:bg-neutral-800">
           <span>专题网站</span>
           <span>↗</span>
         </a>
@@ -162,36 +163,35 @@
     </div>
   </header>
 
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-7 sm:py-12 space-y-8">
-    <!-- Project Intro Banner -->
-    <section class="hub-card p-6 sm:p-9 reveal">
-      <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-num text-[#86868b]">
-        <span id="galMetaFolio">FOLIO 01 · 2026</span>
-        <span id="galMetaCount">A1 完整设计图纸</span>
-      </div>
-      <h1 id="galTitle" class="mt-3 font-editorial text-2xl sm:text-4xl font-bold text-[#111111] tracking-tight"></h1>
-      <p id="galSubtitle" class="mt-3 text-xs sm:text-sm text-[#424245] leading-relaxed max-w-2xl"></p>
-
-      <div class="mt-6 pt-4 border-t border-black/[0.06] flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2 text-[11px] text-[#86868b]">
-          <span class="px-2.5 py-1 rounded-full bg-[#f2f2f5] text-[#424245]">点击任意图版进入超清漫游</span>
-          <span class="hidden sm:inline px-2.5 py-1 rounded-full bg-[#f2f2f5] text-[#424245]">支持滚轮 / 双指无级缩放 · 自动升级 3400px 超清图</span>
+  <main class="flex-1 w-full max-w-[1600px] mx-auto px-5 sm:px-8 lg:px-14 py-7 sm:py-10 space-y-8">
+    <!-- Minimal Widescreen Title Row (Zero Text Clutter) -->
+    <section class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 reveal">
+      <div class="space-y-1.5">
+        <div class="flex items-center gap-2.5 text-xs font-mono-num text-[#6e6e73]">
+          <span id="galMetaFolio">01 · 2026</span>
+          <span class="opacity-35">/</span>
+          <span id="galMetaCount">共 2 张 A1 图纸</span>
         </div>
-        <a id="galSiteLinkMobile" href="./" class="pressable sm:hidden inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#111111] text-white text-xs font-medium">
-          <span>访问专题网站 ↗</span>
+        <h1 id="galTitle" class="font-display text-2xl sm:text-4xl font-bold text-[#111111]"></h1>
+        <p id="galSubtitle" class="text-sm text-[#515154]"></p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="text-xs text-[#6e6e73] hidden md:inline">点击任意图版进入 3400px 超清漫游</span>
+        <a id="galSiteLinkMobile" href="./" class="pressable sm:hidden inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#111111] text-white text-xs font-medium">
+          <span>专题网站 ↗</span>
         </a>
       </div>
     </section>
 
-    <!-- Exhibition Boards Grid -->
-    <section id="boardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6 reveal reveal-d1"></section>
+    <!-- Widescreen Exhibition Boards Grid -->
+    <section id="boardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 reveal reveal-d1"></section>
   </main>
 
-  <!-- Footer -->
-  <footer class="border-t border-black/[0.06] bg-white/60 backdrop-blur mt-10">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[#86868b]">
-      <span id="galFooterAuthor">柳志锟 · 厦门大学嘉庚学院风景园林</span>
-      <span class="font-mono-num tracking-wider">DRAWING GALLERY · HIGH-RES VIEWER</span>
+  <!-- Minimal Footer -->
+  <footer class="w-full border-t border-black/[0.06] bg-white/55 backdrop-blur mt-10">
+    <div class="w-full max-w-[1600px] mx-auto px-5 sm:px-8 lg:px-14 h-12 flex items-center justify-between text-xs text-[#6e6e73]">
+      <span id="galFooterAuthor">K · 柳志锟</span>
+      <span class="font-mono-num">A1 DRAWING GALLERY</span>
     </div>
   </footer>
 

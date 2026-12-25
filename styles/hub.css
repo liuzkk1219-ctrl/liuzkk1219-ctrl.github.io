@@ -1,12 +1,12 @@
-/* Apple Monochrome Editorial System for Multi-Site Portfolio Hub */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&display=swap');
+/* Apple Monochrome Widescreen Editorial System */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap');
 
 :root {
   --bg-canvas: #f5f5f7;
   --surface: #ffffff;
   --ink: #111111;
-  --ink-secondary: #424245;
-  --ink-muted: #86868b;
+  --ink-secondary: #515154;
+  --ink-muted: #6e6e73;
   --hairline: rgba(0, 0, 0, 0.08);
   --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -21,8 +21,9 @@ html {
   scroll-behavior: smooth;
   background: var(--bg-canvas);
   color: var(--ink);
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Noto Sans SC", sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Noto Sans SC", "PingFang SC", sans-serif;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
@@ -31,8 +32,15 @@ body {
   animation: hubFadeIn 0.36s var(--ease-apple) both;
 }
 
+/* Crisp Editorial Display Font (Unified Modern Sans for Clarity) */
+.font-display {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Noto Sans SC", "PingFang SC", sans-serif;
+  letter-spacing: -0.025em;
+}
+
 .font-editorial {
-  font-family: "Noto Serif SC", "Songti SC", Georgia, serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Noto Sans SC", "PingFang SC", sans-serif;
+  letter-spacing: -0.02em;
 }
 
 .font-mono-num {
@@ -42,73 +50,123 @@ body {
 
 /* Sticky Apple Translucent Header */
 .glass-header {
-  background: rgba(245, 245, 247, 0.82);
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  background: rgba(245, 245, 247, 0.8);
+  backdrop-filter: saturate(180%) blur(22px);
+  -webkit-backdrop-filter: saturate(180%) blur(22px);
   border-bottom: 1px solid var(--hairline);
 }
 
-/* Surface Squircle Card with Subtle Cursor Spotlight */
+/* App Icon Logo Shadow */
+.app-logo-mark {
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.16));
+  transition: transform 0.28s var(--ease-spring), filter 0.28s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .brand-link:hover .app-logo-mark {
+    transform: scale(1.06) rotate(-2deg);
+    filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.22));
+  }
+}
+
+/* Widescreen Interactive Exhibition Stage */
+.stage-frame {
+  position: relative;
+  background: #e9e9ec;
+  border: 1px solid var(--hairline);
+  border-radius: 30px;
+  overflow: hidden;
+  box-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.18), 0 2px 10px rgba(0, 0, 0, 0.04);
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: transform 0.38s var(--ease-apple), box-shadow 0.38s var(--ease-apple), border-color 0.25s ease;
+}
+.stage-frame.is-tilting {
+  transition: transform 0.12s ease-out, box-shadow 0.3s ease;
+}
+.stage-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.38s var(--ease-apple), transform 0.65s var(--ease-apple), filter 0.45s ease;
+}
+.stage-img.is-aerial {
+  filter: grayscale(100%) contrast(1.08) brightness(0.97);
+}
+@media (hover: hover) and (pointer: fine) {
+  .stage-frame:hover .stage-img {
+    transform: scale(1.03);
+  }
+  .stage-frame:hover .stage-img.is-aerial {
+    filter: grayscale(70%) contrast(1.1) brightness(1);
+  }
+}
+
+/* Floating Magnetic Cursor Pill inside Stage */
+#stageCursorPill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 25;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(-50%, -50%, 0) scale(0.85);
+  transition: opacity 0.22s ease, transform 0.18s var(--ease-apple);
+}
+#stageCursorPill.visible {
+  opacity: 1;
+}
+
+/* Preview Mode Tabs */
+.preview-pill {
+  padding: 7px 14px;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid var(--hairline);
+  transition: all 0.24s var(--ease-apple);
+  cursor: pointer;
+}
+.preview-pill:hover {
+  color: var(--ink);
+  border-color: rgba(17, 17, 17, 0.22);
+}
+.preview-pill.active {
+  background: #111111;
+  color: #ffffff;
+  border-color: #111111;
+  box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.3);
+}
+
+/* Surface Squircle Card */
 .hub-card {
   position: relative;
   background: var(--surface);
   border: 1px solid var(--hairline);
   border-radius: 26px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.03), 0 1px 2px rgba(0, 0, 0, 0.02);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.03);
   overflow: hidden;
-  transition: transform 0.32s var(--ease-apple), box-shadow 0.32s var(--ease-apple), border-color 0.25s ease;
 }
 
-.hub-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(0, 0, 0, 0.035), transparent 65%);
-  transition: opacity 0.28s ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .hub-card:hover::before { opacity: 1; }
-}
-
-/* Project Gallery Card */
-.project-card {
-  position: relative;
+/* Editorial Index Row */
+.index-row {
   background: var(--surface);
   border: 1px solid var(--hairline);
-  border-radius: 26px;
-  overflow: hidden;
-  box-shadow: 0 4px 20px -8px rgba(0, 0, 0, 0.06);
-  transition: transform 0.34s var(--ease-apple), box-shadow 0.34s var(--ease-apple), border-color 0.24s ease;
+  border-radius: 22px;
+  transition: transform 0.28s var(--ease-apple), border-color 0.22s ease, box-shadow 0.28s ease;
 }
-
-.project-card .cover-img {
-  filter: grayscale(100%) contrast(1.06) brightness(0.96);
-  transition: transform 0.65s var(--ease-apple), filter 0.45s ease;
-}
-
 @media (hover: hover) and (pointer: fine) {
-  .project-card:hover {
-    transform: translateY(-3px);
-    border-color: rgba(17, 17, 17, 0.2);
-    box-shadow: 0 22px 44px -22px rgba(0, 0, 0, 0.16);
-  }
-  .project-card:hover .cover-img {
-    transform: scale(1.045);
-    filter: grayscale(80%) contrast(1.1) brightness(1);
-  }
-  .project-card:hover .card-arrow {
-    background: #111111;
-    color: #ffffff;
-    transform: translate(2px, -2px);
+  .index-row:hover {
+    transform: translateX(6px);
+    border-color: rgba(17, 17, 17, 0.22);
+    box-shadow: 0 14px 32px -18px rgba(0, 0, 0, 0.14);
   }
 }
 
 .card-arrow {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   border-radius: 9999px;
   background: #f2f2f5;
   color: #111111;
@@ -118,21 +176,7 @@ body {
   font-size: 14px;
   transition: transform 0.28s var(--ease-spring), background-color 0.22s ease, color 0.22s ease;
 }
-
-/* Editorial Index Row */
-.index-row {
-  background: var(--surface);
-  border: 1px solid var(--hairline);
-  border-radius: 20px;
-  transition: transform 0.28s var(--ease-apple), border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.28s ease;
-}
-
 @media (hover: hover) and (pointer: fine) {
-  .index-row:hover {
-    transform: translateX(4px);
-    border-color: rgba(17, 17, 17, 0.22);
-    box-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.12);
-  }
   .index-row:hover .card-arrow {
     background: #111111;
     color: #ffffff;
@@ -151,7 +195,7 @@ body {
 
 /* Segmented Control */
 .seg-wrap {
-  background: #eaecef;
+  background: #e8e8ed;
   padding: 3px;
   border-radius: 9999px;
   display: inline-flex;
@@ -159,9 +203,9 @@ body {
   gap: 2px;
 }
 .seg-btn {
-  padding: 6px 14px;
+  padding: 6px 16px;
   border-radius: 9999px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--ink-muted);
   transition: background-color 0.24s var(--ease-apple), color 0.24s ease, box-shadow 0.24s ease;
@@ -174,23 +218,48 @@ body {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
 }
 
-/* Modals & Drawers */
+/* Modals & Slide-Over Drawer */
 .modal-backdrop {
-  background: rgba(17, 17, 17, 0.3);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  transition: opacity 0.24s ease;
+  background: rgba(17, 17, 17, 0.32);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: opacity 0.26s ease;
 }
 .modal-backdrop.is-closed {
   opacity: 0;
   pointer-events: none;
 }
 .modal-box {
-  transition: transform 0.32s var(--ease-apple), opacity 0.24s ease;
+  transition: transform 0.34s var(--ease-apple), opacity 0.24s ease;
 }
 .modal-backdrop.is-closed .modal-box {
-  transform: translateY(10px) scale(0.98);
+  transform: translateY(12px) scale(0.98);
   opacity: 0;
+}
+.drawer-panel {
+  transition: transform 0.42s var(--ease-apple);
+}
+.modal-backdrop.is-closed .drawer-panel {
+  transform: translateX(100%);
+}
+
+/* Floating Hover Thumbnail for Index View */
+#indexHoverPreview {
+  position: fixed;
+  z-index: 45;
+  width: 240px;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  box-shadow: 0 24px 54px -16px rgba(0, 0, 0, 0.28);
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.92);
+  transition: opacity 0.2s ease, transform 0.24s var(--ease-apple);
+}
+#indexHoverPreview.visible {
+  opacity: 1;
+  transform: scale(1);
 }
 
 /* Keyframes */
@@ -202,18 +271,17 @@ body {
   from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: translateY(0); }
 }
-.reveal { animation: revealUp 0.5s var(--ease-apple) both; }
+.reveal { animation: revealUp 0.52s var(--ease-apple) both; }
 .reveal-d1 { animation-delay: 0.06s; }
 .reveal-d2 { animation-delay: 0.12s; }
 
-/* Focus accessibility */
 :focus-visible {
   outline: 2px solid #111111;
   outline-offset: 2px;
 }
 
 @media (max-width: 640px) {
-  .hub-card, .project-card { border-radius: 22px; }
+  .stage-frame { border-radius: 22px; }
   input { font-size: 16px !important; }
 }
 
