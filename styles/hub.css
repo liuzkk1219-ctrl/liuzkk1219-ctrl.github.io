@@ -29,6 +29,7 @@ html {
 body {
   background: var(--bg-canvas);
   overflow-x: hidden;
+  overscroll-behavior-y: none;
   animation: hubFadeIn 0.36s var(--ease-apple) both;
 }
 
@@ -75,6 +76,7 @@ body {
   border: 1px solid var(--hairline);
   border-radius: 30px;
   overflow: hidden;
+  touch-action: pan-y;
   box-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.18), 0 2px 10px rgba(0, 0, 0, 0.04);
   transform-style: preserve-3d;
   will-change: transform;

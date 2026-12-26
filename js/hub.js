@@ -147,10 +147,21 @@
       if (slideSwapTimer) clearTimeout(slideSwapTimer);
       img.classList.add("is-fading");
       slideSwapTimer = setTimeout(() => {
-        img.src = slide.src;
-        img.alt = `${p.title} - ${slide.label}`;
-        img.className = `stage-img ${slide.isAerial ? "is-aerial" : "object-top"}`;
-      }, 130);
+        const nextImg = new Image();
+        nextImg.decoding = "async";
+        nextImg.src = slide.src;
+        const commit = () => {
+          img.src = slide.src;
+          img.alt = `${p.title} - ${slide.label}`;
+          img.className = `stage-img ${slide.isAerial ? "is-aerial" : "object-top"}`;
+        };
+        if (typeof nextImg.decode === "function") {
+          nextImg.decode().then(commit).catch(commit);
+        } else {
+          nextImg.onload = commit;
+          nextImg.onerror = commit;
+        }
+      }, 120);
     }
   }
 

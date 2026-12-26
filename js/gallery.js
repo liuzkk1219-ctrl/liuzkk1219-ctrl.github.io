@@ -223,11 +223,15 @@
 
     const hi = new Image();
     hi.decoding = "async";
-    hi.onload = () => {
+    const applyHd = () => {
       hdCache.set(d.hd, true);
       if (token !== hdLoadToken) return;
       dzImg.src = d.hd;
       hdBadge.textContent = `超清原图已就绪 · ${d.width || hi.naturalWidth}×${d.height || hi.naturalHeight}`;
+    };
+    hi.onload = () => {
+      if (typeof hi.decode === "function") hi.decode().then(applyHd).catch(applyHd);
+      else applyHd();
     };
     hi.onerror = () => {
       if (token !== hdLoadToken) return;
