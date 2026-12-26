@@ -302,6 +302,130 @@ body.is-leaving {
   transform: scale(1);
 }
 
+/* Top 1.5px Reading Progress Hairline */
+#hubProgressBar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  width: 0%;
+  background: #111111;
+  z-index: 60;
+  pointer-events: none;
+  transition: width 0.08s linear;
+}
+
+/* Interactive Philosophy Principle Row */
+.principle-item {
+  border-radius: 22px;
+  border: 1px solid var(--hairline);
+  background: #ffffff;
+  color: #111111;
+  transition: transform 0.3s var(--ease-apple), background-color 0.34s var(--ease-apple), color 0.28s ease, border-color 0.28s ease, box-shadow 0.34s var(--ease-apple);
+}
+@media (hover: hover) and (pointer: fine) {
+  .principle-item:hover {
+    border-color: rgba(17, 17, 17, 0.22);
+    transform: translateX(4px);
+  }
+}
+.principle-item.is-active {
+  background: #111111;
+  color: #ffffff;
+  border-color: #111111;
+  box-shadow: 0 20px 44px -18px rgba(0, 0, 0, 0.42);
+}
+.principle-item.is-active .principle-sub {
+  color: rgba(255, 255, 255, 0.72);
+}
+.principle-item.is-active .principle-meta {
+  color: rgba(255, 255, 255, 0.48);
+}
+.principle-item.is-active .principle-tag {
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.88);
+}
+
+/* Capability Bento Card */
+.cap-card {
+  position: relative;
+  background: #ffffff;
+  border: 1px solid var(--hairline);
+  border-radius: 24px;
+  transition: transform 0.32s var(--ease-apple), border-color 0.24s ease, box-shadow 0.32s var(--ease-apple);
+}
+@media (hover: hover) and (pointer: fine) {
+  .cap-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(17, 17, 17, 0.22);
+    box-shadow: 0 22px 46px -22px rgba(0, 0, 0, 0.16);
+  }
+  .cap-card:hover .cap-arrow {
+    background: #111111;
+    color: #ffffff;
+    transform: translate(2px, -2px);
+  }
+}
+.cap-arrow {
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  background: #f2f2f5;
+  color: #111111;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  transition: transform 0.28s var(--ease-spring), background-color 0.22s ease, color 0.22s ease;
+}
+
+/* Interactive K-Logo 7px Swiss Origami Blueprint X-Ray */
+.k-xray-box {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  border-radius: 20px;
+  overflow: hidden;
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  transition: transform 0.3s var(--ease-spring), border-color 0.25s ease;
+}
+.k-xray-box:hover {
+  transform: scale(1.05);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+.k-xray-overlay {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+.k-xray-box:hover .k-xray-overlay,
+.k-xray-box.is-xray .k-xray-overlay {
+  opacity: 1;
+}
+
+/* Breathing Availability Dot */
+@keyframes pulseDot {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.45); opacity: 0.35; }
+}
+.avail-dot {
+  animation: pulseDot 2.2s ease-in-out infinite;
+}
+
+/* Scroll-Triggered Stagger Reveal */
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.62s var(--ease-apple), transform 0.62s var(--ease-apple);
+}
+.scroll-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 /* Keyframes */
 @keyframes hubFadeIn {
   from { opacity: 0; }

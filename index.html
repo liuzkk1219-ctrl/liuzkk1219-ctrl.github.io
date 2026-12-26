@@ -14,9 +14,10 @@
   <title>K · 柳志锟设计作品集</title>
   <link rel="preconnect" href="https://cdn.tailwindcss.com" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <link rel="stylesheet" href="./styles/hub.css" />
+  <link rel="stylesheet" href="./styles/hub.css?v=20261226e" />
 </head>
 <body class="min-h-screen flex flex-col">
+  <div id="hubProgressBar" aria-hidden="true"></div>
 
   <!-- Full-Width Sticky Translucent Apple Header -->
   <header class="sticky top-0 z-40 glass-header">
@@ -35,12 +36,13 @@
         <span id="viewSegSlider" class="seg-slider" aria-hidden="true"></span>
         <button type="button" data-view="gallery" class="seg-btn active" role="tab" aria-selected="true">展陈</button>
         <button type="button" data-view="index" class="seg-btn" role="tab" aria-selected="false">索引</button>
+        <button type="button" data-view="about" class="seg-btn" role="tab" aria-selected="false">理念与我</button>
       </div>
 
       <!-- Right Minimal Controls -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button id="openAboutBtn" type="button" class="pressable px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full text-xs sm:text-[13px] font-medium whitespace-nowrap text-[#515154] hover:text-[#111111] hover:bg-black/[0.04] cursor-pointer">
-          关于
+        <button id="openAboutBtn" type="button" class="hidden sm:inline-flex pressable px-3.5 py-2 rounded-full text-[13px] font-medium whitespace-nowrap text-[#515154] hover:text-[#111111] hover:bg-black/[0.04] cursor-pointer">
+          档案
         </button>
         <button id="openSearchBtn" type="button" class="pressable w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/85 border border-black/10 text-[#515154] hover:border-black/25 hover:text-[#111111] flex items-center justify-center cursor-pointer" aria-label="快速搜索作品 (⌘K)" title="搜索 (⌘K)">
           <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -52,11 +54,104 @@
     </div>
   </header>
 
-  <!-- Full-Viewport Widescreen Exhibition Stage -->
-  <main class="flex-1 w-full max-w-[1600px] mx-auto px-5 sm:px-8 lg:px-14 py-6 lg:py-0 flex flex-col justify-center">
-    <section id="stageViewport" class="w-full lg:min-h-[calc(100vh-116px)] flex flex-col justify-center py-4 lg:py-8">
-      <!-- Dynamic Exhibition or Index Container -->
+  <!-- Full-Viewport Widescreen Exhibition Stage + Design Philosophy + Designer Profile -->
+  <main class="flex-1 w-full max-w-[1600px] mx-auto px-5 sm:px-8 lg:px-14">
+    <!-- 01 · FULL-VIEWPORT FEATURED WORKS STAGE -->
+    <section id="stageViewport" class="w-full lg:min-h-[calc(100vh-88px)] flex flex-col justify-center py-6 lg:py-8">
       <div id="projectList" class="w-full"></div>
+
+      <!-- Subtle Scroll Cue to Philosophy & Profile -->
+      <div class="mt-8 lg:mt-10 flex justify-center">
+        <button id="scrollToPhilosophyBtn" type="button" class="pressable inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/75 border border-black/[0.07] hover:border-black/20 text-xs text-[#6e6e73] hover:text-[#111111] transition cursor-pointer">
+          <span>设计理念与个人简介</span>
+          <span class="text-[11px]">↓</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 02 · INTERACTIVE DESIGN PHILOSOPHY (MANIFESTO × LIVE ARCHITECTURAL CANVAS) -->
+    <section id="philosophySection" class="py-12 lg:py-20 border-t border-black/[0.07] scroll-reveal">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
+        <div>
+          <div class="font-mono-num text-[11px] tracking-[0.16em] uppercase text-[#6e6e73]">01 / DESIGN PHILOSOPHY</div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-[#111111] mt-1">设计理念 · 从真实边界出发</h2>
+        </div>
+        <span class="text-xs text-[#6e6e73]">点击或悬停左侧理念，观察右侧空间图解演变</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 xl:gap-10 items-stretch">
+        <!-- Left 5 Cols: 3 Interactive Principle Rows -->
+        <div id="philosophyList" class="lg:col-span-5 flex flex-col justify-between gap-3"></div>
+
+        <!-- Right 7 Cols: Live Monochrome Architectural Diagram Canvas -->
+        <div class="lg:col-span-7 relative rounded-[28px] bg-[#111111] border border-black/15 overflow-hidden min-h-[280px] sm:min-h-[340px] lg:min-h-[380px] shadow-[0_24px_60px_-28px_rgba(0,0,0,0.45)] flex flex-col justify-between">
+          <canvas id="philosophyCanvas" class="absolute inset-0 w-full h-full block" aria-label="设计理念交互式建筑几何图解"></canvas>
+          <div class="relative z-10 p-5 sm:p-6 flex items-center justify-between text-[11px] font-mono-num text-white/50 pointer-events-none">
+            <span id="philCanvasCode">01 · OBSERVE THE UNSEEN</span>
+            <span>INTERACTIVE DIAGRAM</span>
+          </div>
+          <div class="relative z-10 p-5 sm:p-6 flex items-end justify-between gap-4 pointer-events-none">
+            <div id="philCanvasCaption" class="text-xs sm:text-[13px] text-white/75 max-w-md leading-relaxed"></div>
+            <span class="hidden sm:inline-block font-mono-num text-[10px] px-2.5 py-1 rounded-full bg-white/10 text-white/70 shrink-0">移动鼠标可扰动场域</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 · SELF-INTRODUCTION & CAPABILITY MATRIX (FOR PROMOTION & COLLABORATION) -->
+    <section id="profileSection" class="py-12 lg:py-20 border-t border-black/[0.07] scroll-reveal">
+      <div class="mb-8">
+        <div class="font-mono-num text-[11px] tracking-[0.16em] uppercase text-[#6e6e73]">02 / PROFILE &amp; CAPABILITIES</div>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-[#111111] mt-1">关于我与设计能力</h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 xl:gap-8 items-stretch">
+        <!-- Left 5 Cols: Obsidian Self-Introduction Card with Interactive K-Logo X-Ray -->
+        <div class="lg:col-span-5 rounded-[28px] bg-[#111111] text-white p-7 sm:p-9 flex flex-col justify-between gap-7 shadow-[0_24px_60px_-26px_rgba(0,0,0,0.45)]">
+          <div class="space-y-6">
+            <div class="flex items-start justify-between gap-4">
+              <!-- Interactive K-Logo 7px Swiss Grid X-Ray Easter Egg -->
+              <div id="kXrayTrigger" class="k-xray-box shrink-0" role="button" tabindex="0" title="点击透视 7px 折纸模数网格" aria-label="透视 K 标志折纸模数网格">
+                <img src="./assets/logo-k.svg" alt="K Logo" class="w-full h-full object-cover" />
+                <svg class="k-xray-overlay" viewBox="0 0 84 84" fill="none">
+                  <path d="M21 0V84M42 0V84M63 0V84M0 21H84M0 42H84M0 63H84" stroke="rgba(255,255,255,0.32)" stroke-width="0.7" stroke-dasharray="2 2"/>
+                  <path d="M28 42L64 6M28 42L64 78" stroke="#ffffff" stroke-width="1" stroke-dasharray="3 2"/>
+                  <rect x="4" y="4" width="76" height="76" rx="16" stroke="rgba(255,255,255,0.5)" stroke-width="0.8"/>
+                </svg>
+              </div>
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[11px] text-white/85">
+                <span class="avail-dot w-1.5 h-1.5 rounded-full bg-white shrink-0"></span>
+                <span id="profileAvail">开放交流 · 评图 / 合作</span>
+              </div>
+            </div>
+
+            <div class="space-y-2.5">
+              <div id="profileEnName" class="font-mono-num text-[11px] tracking-[0.16em] uppercase text-white/50">K · LIU ZHIKUN</div>
+              <h3 id="profileName" class="font-display text-3xl sm:text-4xl font-bold tracking-tight">柳志锟</h3>
+              <div id="profileSchool" class="text-xs sm:text-sm text-white/65">厦门大学嘉庚学院 · 风景园林</div>
+              <p id="profileBio" class="pt-2 text-sm sm:text-[15px] text-white/80 leading-[1.85]"></p>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <div class="pt-4 border-t border-white/12 flex items-center justify-between text-xs text-white/55 font-mono-num">
+              <span id="profileLoc">福建 · 厦门 / 漳州</span>
+              <span id="profileXrayHint">悬停或点击 K 透视折纸模数</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button id="copyBioBtn" type="button" class="pressable flex-1 py-2.5 px-4 rounded-full bg-white text-[#111111] text-xs font-semibold hover:bg-neutral-200 cursor-pointer">
+                一键复制个人简介
+              </button>
+              <button id="profileShareBtn" type="button" class="pressable py-2.5 px-4 rounded-full border border-white/25 text-white text-xs font-medium hover:bg-white/10 cursor-pointer">
+                黑白名片卡 ↗
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 7 Cols: 2x2 Interactive Capability Bento Grid -->
+        <div id="capabilityGrid" class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+      </div>
     </section>
   </main>
 
@@ -176,7 +271,7 @@
   <!-- Toast Container -->
   <div id="toastWrap" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] pointer-events-none flex flex-col items-center gap-2"></div>
 
-  <script src="./data/projects.config.js"></script>
-  <script src="./js/hub.js"></script>
+  <script src="./data/projects.config.js?v=20261226e"></script>
+  <script src="./js/hub.js?v=20261226e"></script>
 </body>
 </html>

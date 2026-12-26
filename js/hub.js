@@ -66,6 +66,12 @@
     set("aboutSchool", author.school);
     set("aboutId", author.id);
     set("aboutCount", `${projects.length} 项`);
+    set("profileEnName", author.enName);
+    set("profileName", author.name);
+    set("profileSchool", author.school);
+    set("profileBio", author.shortBio || author.statement);
+    set("profileLoc", author.location);
+    set("profileAvail", author.availability);
   }
 
   function getProjectSlides(p) {
@@ -717,17 +723,325 @@
     }
   }
 
+  // ==================== INTERACTIVE DESIGN PHILOSOPHY + LIVE ARCHITECTURAL CANVAS ====================
+  let activePrincipleIdx = 0;
+  function renderPhilosophyAndCapabilities() {
+    const principles = Array.isArray(author.principles) ? author.principles : [];
+    const pList = document.getElementById("philosophyList");
+    const codeEl = document.getElementById("philCanvasCode");
+    const capEl = document.getElementById("philCanvasCaption");
+
+    if (pList && principles.length) {
+      pList.innerHTML = principles.map((pr, idx) => {
+        const act = idx === activePrincipleIdx;
+        return `
+          <button type="button" data-phil-idx="${idx}" class="principle-item pressable w-full text-left p-5 sm:p-6 cursor-pointer ${act ? "is-active" : ""}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="principle-meta font-mono-num text-[11px] tracking-[0.14em] uppercase">${esc(pr.num)} · ${esc(pr.en)}</span>
+              <span class="text-xs opacity-60">${act ? "●" : "○"}</span>
+            </div>
+            <h3 class="font-display text-base sm:text-lg font-bold mt-2 leading-snug">${esc(pr.title)}</h3>
+            <p class="principle-sub text-xs sm:text-[13px] text-[#515154] mt-2 leading-relaxed">${esc(pr.desc)}</p>
+            <div class="mt-3 flex flex-wrap gap-1.5">
+              ${(pr.tags || []).map(t => `<span class="principle-tag px-2.5 py-0.5 rounded-full bg-[#f2f2f5] text-[#515154] text-[11px]">${esc(t)}</span>`).join("")}
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      const cur = principles[activePrincipleIdx] || principles[0];
+      if (codeEl) codeEl.textContent = `${cur.num} · ${cur.en}`;
+      if (capEl) capEl.textContent = cur.desc;
+    }
+
+    const caps = Array.isArray(author.capabilities) ? author.capabilities : [];
+    const capGrid = document.getElementById("capabilityGrid");
+    if (capGrid && caps.length) {
+      capGrid.innerHTML = caps.map(c => `
+        <a href="${esc(c.href)}" class="cap-card pressable p-6 flex flex-col justify-between gap-5 group">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono-num text-xs font-semibold text-[#6e6e73]">${esc(c.num)}</span>
+              <span class="cap-arrow" aria-hidden="true">↗</span>
+            </div>
+            <h3 class="font-display text-lg font-bold text-[#111111] leading-snug">${esc(c.title)}</h3>
+            <p class="text-xs sm:text-[13px] text-[#515154] leading-[1.75]">${esc(c.desc)}</p>
+          </div>
+          <div class="pt-3 border-t border-black/[0.06] text-xs font-medium text-[#111111] flex items-center justify-between">
+            <span>${esc(c.actionLabel)}</span>
+            <span class="opacity-45 group-hover:opacity-100 transition">→</span>
+          </div>
+        </a>
+      `).join("");
+    }
+  }
+
+  function initPhilosophyCanvas() {
+    const cv = document.getElementById("philosophyCanvas");
+    if (!cv) return;
+    const ctx = cv.getContext("2d");
+    const ptr = { x: 0.55, y: 0.5, active: false };
+    let t = 0;
+
+    cv.addEventListener("pointermove", (e) => {
+      const r = cv.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      ptr.x = Math.max(0.05, Math.min(0.95, (e.clientX - r.left) / r.width));
+      ptr.y = Math.max(0.08, Math.min(0.92, (e.clientY - r.top) / r.height));
+      ptr.active = true;
+    });
+    cv.addEventListener("pointerleave", () => { ptr.active = false; });
+
+    const nodes = Array.from({ length: 14 }, (_, i) => ({
+      x: 0.14 + (i % 5) * 0.18 + (Math.sin(i * 2.1) * 0.04),
+      y: 0.24 + Math.floor(i / 5) * 0.26 + (Math.cos(i * 1.7) * 0.04),
+      p: i * 0.7
+    }));
+
+    function draw() {
+      requestAnimationFrame(draw);
+      const w = cv.offsetWidth;
+      const h = cv.offsetHeight;
+      if (!w || !h) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+        cv.width = Math.round(w * dpr);
+        cv.height = Math.round(h * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      t += 0.016;
+
+      const fx = ptr.active ? ptr.x : (0.5 + Math.cos(t * 0.55) * 0.2);
+      const fy = ptr.active ? ptr.y : (0.5 + Math.sin(t * 0.45) * 0.14);
+
+      ctx.fillStyle = "#111111";
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle architectural blueprint grid
+      ctx.strokeStyle = "rgba(255,255,255,0.045)";
+      ctx.lineWidth = 1;
+      for (let gx = 36; gx < w; gx += 44) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+      }
+      for (let gy = 36; gy < h; gy += 44) {
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+      }
+
+      if (activePrincipleIdx === 0) {
+        // MODE 01: OBSERVE THE UNSEEN — Field inspection lens illuminating hidden grayzone dots
+        const lx = fx * w, ly = fy * h;
+        const lensR = Math.min(w, h) * 0.26;
+        for (let r = 0; r < 9; r++) {
+          for (let c = 0; c < 15; c++) {
+            const dx = (c + 0.5) / 15 * w;
+            const dy = (r + 0.5) / 9 * h;
+            const dist = Math.hypot(dx - lx, dy - ly);
+            const inside = dist < lensR;
+            const boost = Math.max(0, 1 - dist / lensR);
+            ctx.beginPath();
+            ctx.arc(dx, dy, inside ? 1.5 + boost * 2.8 : 1.1, 0, Math.PI * 2);
+            ctx.fillStyle = inside
+              ? `rgba(255,255,255,${(0.32 + boost * 0.65).toFixed(3)})`
+              : "rgba(255,255,255,0.14)";
+            ctx.fill();
+            if (inside && boost > 0.45) {
+              ctx.beginPath();
+              ctx.moveTo(dx, dy);
+              ctx.lineTo(dx + (dx - lx) * 0.18, dy + (dy - ly) * 0.18);
+              ctx.strokeStyle = `rgba(255,255,255,${(boost * 0.35).toFixed(3)})`;
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            }
+          }
+        }
+        // Crisp optical aperture ring + crosshair
+        ctx.strokeStyle = "rgba(255,255,255,0.65)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(lx, ly, lensR, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([4, 5]);
+        ctx.strokeStyle = "rgba(255,255,255,0.28)";
+        ctx.beginPath(); ctx.arc(lx, ly, lensR * 0.58, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+      } else if (activePrincipleIdx === 1) {
+        // MODE 02: SOFT-BORDER INTERVENTION — Kinetic Origami Louvers & Concentric Rain Garden
+        const cx = w * 0.5, cy = h * 0.5;
+        const count = 13;
+        for (let i = 0; i < count; i++) {
+          const ratio = i / (count - 1);
+          const x = w * (0.16 + ratio * 0.68);
+          const dist = Math.abs(ratio - fx);
+          const tilt = (1 - Math.min(1, dist * 2.4)) * 0.72;
+          const barH = h * (0.28 + Math.sin(ratio * Math.PI) * 0.24);
+          ctx.save();
+          ctx.translate(x, cy);
+          ctx.rotate(tilt * (ratio < fx ? -1 : 1));
+          ctx.strokeStyle = `rgba(255,255,255,${(0.24 + (1 - Math.min(1, dist * 2)) * 0.72).toFixed(3)})`;
+          ctx.lineWidth = 1.6 + (1 - Math.min(1, dist * 2)) * 1.4;
+          ctx.beginPath();
+          ctx.moveTo(0, -barH / 2);
+          ctx.lineTo(0, barH / 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(0, -barH / 2, 2.2, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(255,255,255,0.85)";
+          ctx.fill();
+          ctx.restore();
+        }
+        // Soft horizontal canopy datum line
+        ctx.strokeStyle = "rgba(255,255,255,0.45)";
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath(); ctx.moveTo(w * 0.12, cy); ctx.lineTo(w * 0.88, cy); ctx.stroke();
+        ctx.setLineDash([]);
+      } else {
+        // MODE 03: SPATIAL × DIGITAL CRAFT — Interactive Coordinate Mesh & Live Data Nodes
+        const pts = nodes.map(n => {
+          const ox = Math.sin(t + n.p) * 6 + (fx - 0.5) * 18;
+          const oy = Math.cos(t * 0.8 + n.p) * 5 + (fy - 0.5) * 14;
+          return { x: n.x * w + ox, y: n.y * h + oy };
+        });
+        ctx.strokeStyle = "rgba(255,255,255,0.22)";
+        ctx.lineWidth = 1;
+        for (let i = 0; i < pts.length; i++) {
+          for (let j = i + 1; j < pts.length; j++) {
+            const d = Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y);
+            if (d < w * 0.26) {
+              ctx.strokeStyle = `rgba(255,255,255,${((1 - d / (w * 0.26)) * 0.42).toFixed(3)})`;
+              ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[j].x, pts[j].y); ctx.stroke();
+            }
+          }
+        }
+        pts.forEach((p, idx) => {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, idx % 3 === 0 ? 4 : 2.5, 0, Math.PI * 2);
+          ctx.fillStyle = idx % 3 === 0 ? "#ffffff" : "rgba(255,255,255,0.65)";
+          ctx.fill();
+          if (idx % 4 === 0) {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 10 + Math.sin(t * 2 + idx) * 2, 0, Math.PI * 2);
+            ctx.strokeStyle = "rgba(255,255,255,0.28)";
+            ctx.stroke();
+          }
+        });
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+
+  function initScrollAndProfileInteractions() {
+    // Scroll progress bar
+    const bar = document.getElementById("hubProgressBar");
+    function updateProgress() {
+      if (!bar) return;
+      const top = window.scrollY || document.documentElement.scrollTop;
+      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      bar.style.width = Math.min(100, (top / max) * 100).toFixed(1) + "%";
+    }
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    updateProgress();
+
+    // Scroll reveal observer
+    const revealEls = document.querySelectorAll(".scroll-reveal");
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          if (en.isIntersecting) {
+            en.target.classList.add("is-visible");
+            io.unobserve(en.target);
+          }
+        });
+      }, { threshold: 0.12 });
+      revealEls.forEach(el => io.observe(el));
+    } else {
+      revealEls.forEach(el => el.classList.add("is-visible"));
+    }
+
+    // Scroll cue button
+    const cueBtn = document.getElementById("scrollToPhilosophyBtn");
+    const philSec = document.getElementById("philosophySection");
+    if (cueBtn && philSec) {
+      cueBtn.addEventListener("click", () => {
+        philSec.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+
+    // Philosophy click & hover
+    const pList = document.getElementById("philosophyList");
+    if (pList) {
+      pList.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-phil-idx]");
+        if (!btn) return;
+        activePrincipleIdx = Number(btn.dataset.philIdx);
+        renderPhilosophyAndCapabilities();
+      });
+      pList.addEventListener("pointerover", (e) => {
+        if (e.pointerType !== "mouse") return;
+        const btn = e.target.closest("[data-phil-idx]");
+        if (!btn) return;
+        const idx = Number(btn.dataset.philIdx);
+        if (idx !== activePrincipleIdx) {
+          activePrincipleIdx = idx;
+          renderPhilosophyAndCapabilities();
+        }
+      });
+    }
+
+    // Interactive K-Logo 7px Swiss Origami Blueprint X-Ray toggle
+    const xrayBox = document.getElementById("kXrayTrigger");
+    const xrayHint = document.getElementById("profileXrayHint");
+    if (xrayBox) {
+      const toggleXray = () => {
+        const on = xrayBox.classList.toggle("is-xray");
+        if (xrayHint) xrayHint.textContent = on ? "7px 等宽模数 · 45° 折纸构成" : "悬停或点击 K 透视折纸模数";
+      };
+      xrayBox.addEventListener("click", toggleXray);
+      xrayBox.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleXray(); }
+      });
+    }
+
+    // Copy promotional bio button
+    const copyBioBtn = document.getElementById("copyBioBtn");
+    if (copyBioBtn) {
+      copyBioBtn.addEventListener("click", () => {
+        const bio = [
+          `K · ${author.name || "柳志锟"}（${author.school || "厦门大学嘉庚学院 · 风景园林"}）`,
+          author.shortBio || author.statement || "",
+          `个人作品集主页：https://liuzkk1219-ctrl.github.io/`
+        ].filter(Boolean).join("\n");
+        copyText(bio, "已复制个人简介，可直接粘贴发给老师或合作方");
+      });
+    }
+
+    // Profile share card button
+    const profShare = document.getElementById("profileShareBtn");
+    if (profShare) {
+      profShare.addEventListener("click", () => {
+        const shareBtn = document.getElementById("shareHubBtn");
+        if (shareBtn) shareBtn.click();
+      });
+    }
+  }
+
   function initEvents() {
     document.querySelectorAll("header .seg-btn").forEach(btn => {
       btn.addEventListener("click", () => {
-        state.view = btn.dataset.view;
+        const target = btn.dataset.view;
         document.querySelectorAll("header .seg-btn").forEach(b => {
-          const act = b.dataset.view === state.view;
+          const act = b.dataset.view === target;
           b.classList.toggle("active", act);
           b.setAttribute("aria-selected", act ? "true" : "false");
         });
         updateSegSlider();
+
+        if (target === "about") {
+          const philSec = document.getElementById("philosophySection");
+          if (philSec) philSec.scrollIntoView({ behavior: "smooth", block: "start" });
+          return;
+        }
+        state.view = target;
         renderProjects();
+        window.scrollTo({ top: 0, behavior: "smooth" });
       });
     });
 
@@ -782,6 +1096,9 @@
   function boot() {
     hydrateAuthor();
     renderProjects();
+    renderPhilosophyAndCapabilities();
+    initPhilosophyCanvas();
+    initScrollAndProfileInteractions();
     initSpotlightSearch();
     initAboutDrawer();
     initShareCardSheet();
