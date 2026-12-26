@@ -236,10 +236,15 @@
     hi.src = d.hd;
   }
 
+  let hasShownHint = false;
   function openLightbox(index) {
     lightbox.classList.remove("is-closed");
     document.body.style.overflow = "hidden";
     loadBoard(index);
+    if (!hasShownHint) {
+      hasShownHint = true;
+      showToast("滚轮或双指无级缩放 · 双击细节放大");
+    }
   }
 
   function closeLightbox() {
@@ -259,7 +264,7 @@
     });
   }
 
-  // Stage pointer/wheel/double-click interactions
+  // Stage pointer/wheel/double-click/swipe interactions
   stage.addEventListener("wheel", (e) => {
     e.preventDefault();
     const factor = e.deltaY < 0 ? 1.18 : 1 / 1.18;
@@ -271,11 +276,13 @@
     else zoomBy(2.6, e.clientX, e.clientY, true);
   });
 
+  let downX = 0, downY = 0, downTime = 0;
   stage.addEventListener("pointerdown", (e) => {
     if (e.target.closest("#dzMinimap")) return;
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     stage.setPointerCapture(e.pointerId);
     if (pointers.size === 1) {
+      downX = e.clientX; downY = e.clientY; downTime = Date.now();
       cam.dragging = true;
       cam.startX = e.clientX; cam.startY = e.clientY;
       cam.startTx = cam.tx; cam.startTy = cam.ty;
@@ -305,10 +312,27 @@
   });
 
   function endPtr(e) {
+    const wasSingle = pointers.size === 1;
     pointers.delete(e.pointerId);
     if (pointers.size === 0) {
       cam.dragging = false;
       stage.classList.remove("is-dragging");
+      if (wasSingle && cam.scale <= 1.02) {
+        const dx = e.clientX - downX;
+        const dy = e.clientY - downY;
+        const dt = Date.now() - downTime;
+        // Swipe left/right to flip between A1 boards at 100% scale
+        if (Math.abs(dx) > 54 && Math.abs(dx) > Math.abs(dy) * 1.4 && dt < 550 && drawings.length > 1) {
+          loadBoard(activeIdx + (dx < 0 ? 1 : -1));
+          return;
+        }
+        // Gentle tap on empty dark backdrop outside the board closes lightbox
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8 && dt < 280) {
+          const ir = dzImg.getBoundingClientRect();
+          const outside = e.clientX < ir.left || e.clientX > ir.right || e.clientY < ir.top || e.clientY > ir.bottom;
+          if (outside) closeLightbox();
+        }
+      }
     }
   }
   stage.addEventListener("pointerup", endPtr);

@@ -91,6 +91,69 @@
     return slides;
   }
 
+  function preloadSlides() {
+    projects.forEach(p => {
+      getProjectSlides(p).forEach(s => {
+        const img = new Image();
+        img.decoding = "async";
+        img.src = s.src;
+      });
+    });
+  }
+
+  function updateSegSlider() {
+    const wrap = document.getElementById("viewSegWrap");
+    const slider = document.getElementById("viewSegSlider");
+    if (!wrap || !slider) return;
+    const actBtn = wrap.querySelector(".seg-btn.active");
+    if (!actBtn) return;
+    slider.style.width = actBtn.offsetWidth + "px";
+    slider.style.transform = `translate3d(${actBtn.offsetLeft - 3}px, 0, 0)`;
+  }
+
+  let slideSwapTimer = null;
+  function setActiveSlide(nextIdx) {
+    const p = projects[state.activeProjectIdx] || projects[0];
+    const slides = getProjectSlides(p);
+    if (!slides.length) return;
+    const normalized = (nextIdx + slides.length) % slides.length;
+    if (normalized === state.activeSlideIdx) return;
+    state.activeSlideIdx = normalized;
+    const slide = slides[normalized];
+
+    // Update preview pills & indicator dots in-place
+    document.querySelectorAll("[data-slide-idx]").forEach(btn => {
+      const act = Number(btn.dataset.slideIdx) === normalized;
+      btn.classList.toggle("active", act);
+      btn.setAttribute("aria-selected", act ? "true" : "false");
+    });
+    document.querySelectorAll("[data-slide-dot]").forEach(dot => {
+      const act = Number(dot.dataset.slideDot) === normalized;
+      dot.className = `h-1.5 rounded-full transition-all duration-300 ${act ? "w-6 bg-white" : "w-1.5 bg-white/45"}`;
+    });
+
+    const stage = document.getElementById("exhibitionStage");
+    const img = document.getElementById("stageVisualImg");
+    const labelEl = document.getElementById("stageSlideLabel");
+    const cursorEl = document.getElementById("stageCursorPill");
+    if (stage) {
+      stage.href = slide.href;
+      stage.setAttribute("aria-label", slide.cursorText);
+    }
+    if (labelEl) labelEl.textContent = slide.label;
+    if (cursorEl) cursorEl.innerHTML = `<span>${esc(slide.cursorText)}</span>`;
+
+    if (img) {
+      if (slideSwapTimer) clearTimeout(slideSwapTimer);
+      img.classList.add("is-fading");
+      slideSwapTimer = setTimeout(() => {
+        img.src = slide.src;
+        img.alt = `${p.title} - ${slide.label}`;
+        img.className = `stage-img ${slide.isAerial ? "is-aerial" : "object-top"}`;
+      }, 130);
+    }
+  }
+
   function bindStageInteractions(frameEl, cursorPill) {
     if (!frameEl) return;
     frameEl.addEventListener("pointermove", (e) => {
@@ -111,6 +174,27 @@
       frameEl.classList.remove("is-tilting");
       frameEl.style.transform = "perspective(1400px) rotateX(0deg) rotateY(0deg)";
       if (cursorPill) cursorPill.classList.remove("visible");
+    });
+
+    // Touch horizontal swipe on mobile/tablet to flip slides smoothly
+    let touchStartX = 0, touchStartY = 0, swiped = false;
+    frameEl.addEventListener("touchstart", (e) => {
+      if (e.touches.length !== 1) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+      swiped = false;
+    }, { passive: true });
+    frameEl.addEventListener("touchend", (e) => {
+      if (!e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        swiped = true;
+        setActiveSlide(state.activeSlideIdx + (dx < 0 ? 1 : -1));
+      }
+    }, { passive: true });
+    frameEl.addEventListener("click", (e) => {
+      if (swiped) { e.preventDefault(); swiped = false; }
     });
   }
 
@@ -190,9 +274,9 @@
 
               <!-- Minimal Bottom Caption Inside Frame -->
               <div class="absolute inset-x-5 bottom-4 flex items-center justify-between gap-3 pointer-events-none">
-                <span class="px-3 py-1 rounded-full bg-white/90 backdrop-blur text-xs font-medium text-[#111111]">${esc(slide.label)}</span>
+                <span id="stageSlideLabel" class="px-3 py-1 rounded-full bg-white/90 backdrop-blur text-xs font-medium text-[#111111]">${esc(slide.label)}</span>
                 <div class="flex items-center gap-1.5">
-                  ${slides.map((_, si) => `<span class="h-1.5 rounded-full transition-all duration-300 ${si === state.activeSlideIdx ? "w-6 bg-white" : "w-1.5 bg-white/45"}"></span>`).join("")}
+                  ${slides.map((_, si) => `<span data-slide-dot="${si}" class="h-1.5 rounded-full transition-all duration-300 ${si === state.activeSlideIdx ? "w-6 bg-white" : "w-1.5 bg-white/45"}"></span>`).join("")}
                 </div>
               </div>
             </a>
@@ -631,6 +715,7 @@
           b.classList.toggle("active", act);
           b.setAttribute("aria-selected", act ? "true" : "false");
         });
+        updateSegSlider();
         renderProjects();
       });
     });
@@ -638,8 +723,7 @@
     document.getElementById("projectList").addEventListener("click", (e) => {
       const slideBtn = e.target.closest("[data-slide-idx]");
       if (slideBtn) {
-        state.activeSlideIdx = Number(slideBtn.dataset.slideIdx);
-        renderProjects();
+        setActiveSlide(Number(slideBtn.dataset.slideIdx));
         return;
       }
       const projBtn = e.target.closest("[data-proj-idx]");
@@ -659,13 +743,17 @@
       const p = projects[state.activeProjectIdx] || projects[0];
       const slides = getProjectSlides(p);
       if (slides.length < 2) return;
-      if (e.key === "ArrowRight") {
-        state.activeSlideIdx = (state.activeSlideIdx + 1) % slides.length;
-        renderProjects();
-      } else if (e.key === "ArrowLeft") {
-        state.activeSlideIdx = (state.activeSlideIdx - 1 + slides.length) % slides.length;
-        renderProjects();
-      }
+      if (e.key === "ArrowRight") setActiveSlide(state.activeSlideIdx + 1);
+      else if (e.key === "ArrowLeft") setActiveSlide(state.activeSlideIdx - 1);
+    });
+
+    // Smooth cross-page fade on internal gallery links
+    document.addEventListener("click", (e) => {
+      const link = e.target.closest('a[href^="./gallery.html"]');
+      if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.defaultPrevented) return;
+      e.preventDefault();
+      document.body.classList.add("is-leaving");
+      setTimeout(() => { window.location.href = link.href; }, 170);
     });
 
     document.addEventListener("pointerdown", (e) => {
@@ -676,6 +764,8 @@
       window.addEventListener("pointerup", clear, { once: true });
       window.addEventListener("pointercancel", clear, { once: true });
     }, { passive: true });
+
+    window.addEventListener("resize", updateSegSlider);
   }
 
   function boot() {
@@ -685,6 +775,8 @@
     initAboutDrawer();
     initShareCardSheet();
     initEvents();
+    requestAnimationFrame(updateSegSlider);
+    setTimeout(preloadSlides, 300);
   }
 
   if (document.readyState === "loading") {

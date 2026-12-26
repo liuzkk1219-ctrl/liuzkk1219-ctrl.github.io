@@ -193,8 +193,9 @@ body {
   transform: scale(0.965) !important;
 }
 
-/* Segmented Control */
+/* Segmented Control with Gliding iOS-Style Active Pill */
 .seg-wrap {
+  position: relative;
   background: #e8e8ed;
   padding: 3px;
   border-radius: 9999px;
@@ -202,14 +203,28 @@ body {
   align-items: center;
   gap: 2px;
 }
+.seg-slider {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  border-radius: 9999px;
+  background: #111111;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+  transition: transform 0.34s var(--ease-apple), width 0.34s var(--ease-apple);
+  pointer-events: none;
+  z-index: 0;
+}
 .seg-btn {
+  position: relative;
+  z-index: 1;
   padding: 5px 12px;
   border-radius: 9999px;
   font-size: 12px;
   font-weight: 500;
   white-space: nowrap;
   color: var(--ink-muted);
-  transition: background-color 0.24s var(--ease-apple), color 0.24s ease, box-shadow 0.24s ease;
+  transition: color 0.24s ease;
   cursor: pointer;
 }
 @media (min-width: 640px) {
@@ -219,10 +234,26 @@ body {
   }
 }
 .seg-btn.active {
-  background: #111111;
   color: #ffffff;
   font-weight: 600;
+}
+/* Fallback for non-slider segmented controls (e.g. Share modal) */
+.seg-wrap:not(.has-slider) .seg-btn.active {
+  background: #111111;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+}
+
+/* Smooth in-place stage image cross-fade & cross-page exit */
+.stage-img.is-fading {
+  opacity: 0 !important;
+  transform: scale(1.02) !important;
+}
+body.is-leaving {
+  opacity: 0;
+  transition: opacity 0.2s var(--ease-apple);
+}
+@view-transition {
+  navigation: auto;
 }
 
 /* Modals & Slide-Over Drawer */

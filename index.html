@@ -30,8 +30,9 @@
         </div>
       </a>
 
-      <!-- Center View Mode Segmented Switch -->
-      <div class="seg-wrap shrink-0" role="tablist" aria-label="视图切换">
+      <!-- Center View Mode Segmented Switch with Gliding Pill -->
+      <div id="viewSegWrap" class="seg-wrap has-slider shrink-0" role="tablist" aria-label="视图切换">
+        <span id="viewSegSlider" class="seg-slider" aria-hidden="true"></span>
         <button type="button" data-view="gallery" class="seg-btn active" role="tab" aria-selected="true">展陈</button>
         <button type="button" data-view="index" class="seg-btn" role="tab" aria-selected="false">索引</button>
       </div>
@@ -101,6 +102,17 @@
             <span id="aboutCount" class="font-mono-num text-[#111111]"></span>
           </div>
         </div>
+
+        <!-- Subtle Collapsible Brand Concept (Zero Clutter Unless Opened) -->
+        <details class="pt-5 border-t border-black/[0.08] group">
+          <summary class="list-none flex items-center justify-between text-xs font-medium text-[#6e6e73] hover:text-[#111111] cursor-pointer select-none">
+            <span>关于「K」折纸模数标志</span>
+            <span class="transition-transform duration-200 group-open:rotate-45">+</span>
+          </summary>
+          <p class="mt-3 text-xs text-[#515154] leading-[1.8]">
+            基于 7px 瑞士等宽模数与 45°/90° 正交折纸构成：左侧纯白立柱象征空间边界，右上灰阶后折面隐喻缓冲灰区，右下纯白前折面代表轻干预景观的开放延展。
+          </p>
+        </details>
       </div>
 
       <div class="pt-6 border-t border-black/[0.08] flex items-center justify-between gap-3">
