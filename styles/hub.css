@@ -1,4 +1,4 @@
-/* Apple Monochrome Widescreen Editorial System */
+/* K · Indie Monochrome Portfolio System — 3 Independent 100dvh Views */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap');
 
 :root {
@@ -18,7 +18,6 @@
 }
 
 html {
-  scroll-behavior: smooth;
   background: var(--bg-canvas);
   color: var(--ink);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Noto Sans SC", "PingFang SC", sans-serif;
@@ -30,18 +29,12 @@ body {
   background: var(--bg-canvas);
   overflow-x: hidden;
   overscroll-behavior-y: none;
-  animation: hubFadeIn 0.36s var(--ease-apple) both;
+  animation: hubFadeIn 0.34s var(--ease-apple) both;
 }
 
-/* Crisp Editorial Display Font (Unified Modern Sans for Clarity) */
 .font-display {
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Noto Sans SC", "PingFang SC", sans-serif;
-  letter-spacing: -0.025em;
-}
-
-.font-editorial {
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Noto Sans SC", "PingFang SC", sans-serif;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.028em;
 }
 
 .font-mono-num {
@@ -49,9 +42,9 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Sticky Apple Translucent Header */
+/* Sticky Translucent Header */
 .glass-header {
-  background: rgba(245, 245, 247, 0.8);
+  background: rgba(245, 245, 247, 0.82);
   backdrop-filter: saturate(180%) blur(22px);
   -webkit-backdrop-filter: saturate(180%) blur(22px);
   border-bottom: 1px solid var(--hairline);
@@ -69,133 +62,16 @@ body {
   }
 }
 
-/* Widescreen Interactive Exhibition Stage */
-.stage-frame {
-  position: relative;
-  background: #e9e9ec;
-  border: 1px solid var(--hairline);
-  border-radius: 30px;
-  overflow: hidden;
-  touch-action: pan-y;
-  box-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.18), 0 2px 10px rgba(0, 0, 0, 0.04);
-  transform-style: preserve-3d;
-  will-change: transform;
-  transition: transform 0.38s var(--ease-apple), box-shadow 0.38s var(--ease-apple), border-color 0.25s ease;
-}
-.stage-frame.is-tilting {
-  transition: transform 0.12s ease-out, box-shadow 0.3s ease;
-}
-.stage-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: opacity 0.38s var(--ease-apple), transform 0.65s var(--ease-apple), filter 0.45s ease;
-}
-.stage-img.is-aerial {
-  filter: grayscale(100%) contrast(1.08) brightness(0.97);
-}
-@media (hover: hover) and (pointer: fine) {
-  .stage-frame:hover .stage-img {
-    transform: scale(1.03);
-  }
-  .stage-frame:hover .stage-img.is-aerial {
-    filter: grayscale(70%) contrast(1.1) brightness(1);
-  }
-}
-
-/* Floating Magnetic Cursor Pill inside Stage */
-#stageCursorPill {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 25;
-  pointer-events: none;
-  opacity: 0;
-  transform: translate3d(-50%, -50%, 0) scale(0.85);
-  transition: opacity 0.22s ease, transform 0.18s var(--ease-apple);
-}
-#stageCursorPill.visible {
-  opacity: 1;
-}
-
-/* Preview Mode Tabs */
-.preview-pill {
-  padding: 7px 14px;
-  border-radius: 9999px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--ink-muted);
-  background: rgba(255, 255, 255, 0.72);
-  border: 1px solid var(--hairline);
-  transition: all 0.24s var(--ease-apple);
-  cursor: pointer;
-}
-.preview-pill:hover {
-  color: var(--ink);
-  border-color: rgba(17, 17, 17, 0.22);
-}
-.preview-pill.active {
-  background: #111111;
-  color: #ffffff;
-  border-color: #111111;
-  box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.3);
-}
-
-/* Surface Squircle Card */
-.hub-card {
-  position: relative;
-  background: var(--surface);
-  border: 1px solid var(--hairline);
-  border-radius: 26px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.03);
-  overflow: hidden;
-}
-
-/* Editorial Index Row */
-.index-row {
-  background: var(--surface);
-  border: 1px solid var(--hairline);
-  border-radius: 22px;
-  transition: transform 0.28s var(--ease-apple), border-color 0.22s ease, box-shadow 0.28s ease;
-}
-@media (hover: hover) and (pointer: fine) {
-  .index-row:hover {
-    transform: translateX(6px);
-    border-color: rgba(17, 17, 17, 0.22);
-    box-shadow: 0 14px 32px -18px rgba(0, 0, 0, 0.14);
-  }
-}
-
-.card-arrow {
-  width: 36px;
-  height: 36px;
-  border-radius: 9999px;
-  background: #f2f2f5;
-  color: #111111;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
-  transition: transform 0.28s var(--ease-spring), background-color 0.22s ease, color 0.22s ease;
-}
-@media (hover: hover) and (pointer: fine) {
-  .index-row:hover .card-arrow {
-    background: #111111;
-    color: #ffffff;
-    transform: translate(2px, -2px);
-  }
-}
-
-/* Apple Tactile Spring Press */
+/* Tactile Spring Press */
 .pressable {
-  transition: transform 0.22s var(--ease-spring), background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  transition: transform 0.22s var(--ease-spring), background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.22s ease;
 }
 .pressable:active,
 .pressable.is-pressed {
   transform: scale(0.965) !important;
 }
 
-/* Segmented Control with Gliding iOS-Style Active Pill */
+/* Gliding Segmented Pill Control (Desktop Header + Mobile Bottom Floating Island) */
 .seg-wrap {
   position: relative;
   background: #e8e8ed;
@@ -212,193 +88,241 @@ body {
   left: 3px;
   border-radius: 9999px;
   background: #111111;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
-  transition: transform 0.34s var(--ease-apple), width 0.34s var(--ease-apple);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+  transition: transform 0.36s var(--ease-apple), width 0.36s var(--ease-apple);
   pointer-events: none;
   z-index: 0;
 }
 .seg-btn {
   position: relative;
   z-index: 1;
-  padding: 5px 12px;
+  padding: 6px 16px;
   border-radius: 9999px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
   color: var(--ink-muted);
   transition: color 0.24s ease;
   cursor: pointer;
 }
-@media (min-width: 640px) {
-  .seg-btn {
-    padding: 6px 16px;
-    font-size: 13px;
-  }
-}
 .seg-btn.active {
   color: #ffffff;
   font-weight: 600;
 }
-/* Fallback for non-slider segmented controls (e.g. Share modal) */
 .seg-wrap:not(.has-slider) .seg-btn.active {
   background: #111111;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
 }
 
-/* Smooth in-place stage image cross-fade & cross-page exit */
+/* Mobile Floating Bottom Island Nav */
+.mobile-dock {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.22), 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+/* ==================== VIEW 1: EXHIBITION STAGE + OPTICAL LOUPE ==================== */
+.stage-frame {
+  position: relative;
+  background: #e9e9ec;
+  border: 1px solid var(--hairline);
+  border-radius: 30px;
+  overflow: hidden;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  box-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.18), 0 2px 10px rgba(0, 0, 0, 0.04);
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: transform 0.38s var(--ease-apple), box-shadow 0.38s var(--ease-apple), border-color 0.25s ease;
+}
+.stage-frame.is-tilting {
+  transition: transform 0.12s ease-out, box-shadow 0.3s ease;
+}
+.stage-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  transition: opacity 0.34s var(--ease-apple), transform 0.6s var(--ease-apple), filter 0.4s ease;
+}
+.stage-img.is-aerial {
+  filter: grayscale(100%) contrast(1.08) brightness(0.97);
+}
 .stage-img.is-fading {
   opacity: 0 !important;
   transform: scale(1.02) !important;
 }
-body.is-leaving {
-  opacity: 0;
-  transition: opacity 0.2s var(--ease-apple);
-}
-@view-transition {
-  navigation: auto;
-}
-
-/* Modals & Slide-Over Drawer */
-.modal-backdrop {
-  background: rgba(17, 17, 17, 0.32);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  transition: opacity 0.26s ease;
-}
-.modal-backdrop.is-closed {
-  opacity: 0;
-  pointer-events: none;
-}
-.modal-box {
-  transition: transform 0.34s var(--ease-apple), opacity 0.24s ease;
-}
-.modal-backdrop.is-closed .modal-box {
-  transform: translateY(12px) scale(0.98);
-  opacity: 0;
-}
-.drawer-panel {
-  transition: transform 0.42s var(--ease-apple);
-}
-.modal-backdrop.is-closed .drawer-panel {
-  transform: translateX(100%);
-}
-
-/* Floating Hover Thumbnail for Index View */
-#indexHoverPreview {
-  position: fixed;
-  z-index: 45;
-  width: 240px;
-  border-radius: 18px;
-  overflow: hidden;
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  box-shadow: 0 24px 54px -16px rgba(0, 0, 0, 0.28);
-  pointer-events: none;
-  opacity: 0;
-  transform: scale(0.92);
-  transition: opacity 0.2s ease, transform 0.24s var(--ease-apple);
-}
-#indexHoverPreview.visible {
-  opacity: 1;
-  transform: scale(1);
-}
-
-/* Top 1.5px Reading Progress Hairline */
-#hubProgressBar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  height: 2px;
-  width: 0%;
-  background: #111111;
-  z-index: 60;
-  pointer-events: none;
-  transition: width 0.08s linear;
-}
-
-/* Interactive Philosophy Principle Row */
-.principle-item {
-  border-radius: 22px;
-  border: 1px solid var(--hairline);
-  background: #ffffff;
-  color: #111111;
-  transition: transform 0.3s var(--ease-apple), background-color 0.34s var(--ease-apple), color 0.28s ease, border-color 0.28s ease, box-shadow 0.34s var(--ease-apple);
-}
 @media (hover: hover) and (pointer: fine) {
-  .principle-item:hover {
-    border-color: rgba(17, 17, 17, 0.22);
-    transform: translateX(4px);
+  .stage-frame:hover .stage-img {
+    transform: scale(1.025);
+  }
+  .stage-frame:hover .stage-img.is-aerial {
+    filter: grayscale(70%) contrast(1.1) brightness(1);
   }
 }
-.principle-item.is-active {
+
+/* Optical Magnifying Loupe (Press & Hold on Desktop or Mobile) */
+#stageLoupe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 136px;
+  height: 136px;
+  border-radius: 9999px;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.38), inset 0 0 0 1px rgba(17, 17, 17, 0.18);
+  background-repeat: no-repeat;
+  background-color: #111111;
+  pointer-events: none;
+  z-index: 30;
+  opacity: 0;
+  transform: translate3d(-50%, -50%, 0) scale(0.65);
+  transition: opacity 0.18s ease, transform 0.22s var(--ease-spring);
+}
+#stageLoupe.is-open {
+  opacity: 1;
+}
+
+.preview-pill {
+  padding: 7px 14px;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid var(--hairline);
+  transition: all 0.24s var(--ease-apple);
+  cursor: pointer;
+}
+.preview-pill:hover {
+  color: var(--ink);
+  border-color: rgba(17, 17, 17, 0.22);
+}
+.preview-pill.active {
   background: #111111;
   color: #ffffff;
   border-color: #111111;
-  box-shadow: 0 20px 44px -18px rgba(0, 0, 0, 0.42);
-}
-.principle-item.is-active .principle-sub {
-  color: rgba(255, 255, 255, 0.72);
-}
-.principle-item.is-active .principle-meta {
-  color: rgba(255, 255, 255, 0.48);
-}
-.principle-item.is-active .principle-tag {
-  background: rgba(255, 255, 255, 0.12);
-  color: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.3);
 }
 
-/* Capability Bento Card */
-.cap-card {
-  position: relative;
+/* ==================== VIEW 2: PHYSICAL ARCHIVE DOSSIER DRAWER ==================== */
+.dossier-row {
   background: #ffffff;
   border: 1px solid var(--hairline);
   border-radius: 24px;
-  transition: transform 0.32s var(--ease-apple), border-color 0.24s ease, box-shadow 0.32s var(--ease-apple);
+  overflow: hidden;
+  transition: border-color 0.24s ease, box-shadow 0.3s var(--ease-apple), transform 0.3s var(--ease-apple);
 }
-@media (hover: hover) and (pointer: fine) {
-  .cap-card:hover {
-    transform: translateY(-4px);
-    border-color: rgba(17, 17, 17, 0.22);
-    box-shadow: 0 22px 46px -22px rgba(0, 0, 0, 0.16);
-  }
-  .cap-card:hover .cap-arrow {
-    background: #111111;
-    color: #ffffff;
-    transform: translate(2px, -2px);
-  }
+.dossier-row.is-open {
+  border-color: rgba(17, 17, 17, 0.24);
+  box-shadow: 0 22px 48px -24px rgba(0, 0, 0, 0.16);
 }
-.cap-arrow {
-  width: 32px;
-  height: 32px;
-  border-radius: 9999px;
-  background: #f2f2f5;
-  color: #111111;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 13px;
-  transition: transform 0.28s var(--ease-spring), background-color 0.22s ease, color 0.22s ease;
+.dossier-drawer {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.42s var(--ease-apple);
+}
+.dossier-row.is-open .dossier-drawer {
+  grid-template-rows: 1fr;
+}
+.dossier-drawer-inner {
+  overflow: hidden;
+}
+.dossier-plus {
+  transition: transform 0.32s var(--ease-spring);
+}
+.dossier-row.is-open .dossier-plus {
+  transform: rotate(45deg);
 }
 
-/* Interactive K-Logo 7px Swiss Origami Blueprint X-Ray */
+/* ==================== VIEW 3: 3D FLIPPABLE PHYSICAL MONOCHROME CARD ==================== */
+.id-card-scene {
+  perspective: 1400px;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+}
+.id-card-tilt {
+  transform-style: preserve-3d;
+  transition: transform 0.32s var(--ease-apple);
+  will-change: transform;
+}
+.id-card-tilt.is-tilting {
+  transition: transform 0.08s ease-out;
+}
+.id-card-flipper {
+  position: relative;
+  width: 100%;
+  min-height: 326px;
+  transform-style: preserve-3d;
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  cursor: pointer;
+}
+.id-card-flipper.is-flipped {
+  transform: rotateY(180deg);
+}
+.id-card-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 28px;
+  overflow: hidden;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.id-card-front {
+  background: #111111;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 30px 70px -24px rgba(0, 0, 0, 0.48);
+}
+.id-card-back {
+  background: #ffffff;
+  color: #111111;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  box-shadow: 0 30px 70px -26px rgba(0, 0, 0, 0.22);
+  transform: rotateY(180deg);
+}
+.id-card-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+  background: radial-gradient(320px circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, 0.16), transparent 62%);
+}
+.id-card-back .id-card-glare {
+  background: radial-gradient(320px circle at var(--gx, 50%) var(--gy, 50%), rgba(17, 17, 17, 0.06), transparent 62%);
+}
+.id-card-tilt.is-tilting .id-card-glare {
+  opacity: 1;
+}
+
+/* Interactive K-Logo 7px Swiss Grid X-Ray inside Card */
 .k-xray-box {
   position: relative;
-  width: 84px;
-  height: 84px;
-  border-radius: 20px;
+  width: 58px;
+  height: 58px;
+  border-radius: 15px;
   overflow: hidden;
-  cursor: pointer;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  transition: transform 0.3s var(--ease-spring), border-color 0.25s ease;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  transition: transform 0.28s var(--ease-spring), border-color 0.24s ease;
 }
 .k-xray-box:hover {
-  transform: scale(1.05);
-  border-color: rgba(255, 255, 255, 0.4);
+  transform: scale(1.06);
+  border-color: rgba(255, 255, 255, 0.45);
 }
 .k-xray-overlay {
   position: absolute;
   inset: 0;
   opacity: 0;
-  transition: opacity 0.3s ease;
+  transition: opacity 0.28s ease;
   pointer-events: none;
 }
 .k-xray-box:hover .k-xray-overlay,
@@ -406,38 +330,56 @@ body.is-leaving {
   opacity: 1;
 }
 
-/* Breathing Availability Dot */
-@keyframes pulseDot {
-  0%, 100% { transform: scale(1); opacity: 0.9; }
-  50% { transform: scale(1.45); opacity: 0.35; }
+/* ==================== BESPOKE FULL-SCREEN VIEW ENTRANCE ANIMATIONS ==================== */
+@keyframes viewEnterRight {
+  from { opacity: 0; transform: translate3d(28px, 0, 0) scale(0.985); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
-.avail-dot {
-  animation: pulseDot 2.2s ease-in-out infinite;
+@keyframes viewEnterLeft {
+  from { opacity: 0; transform: translate3d(-28px, 0, 0) scale(0.985); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
+@keyframes viewEnterDepth {
+  from { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.97); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+.view-enter-right { animation: viewEnterRight 0.44s var(--ease-apple) both; }
+.view-enter-left { animation: viewEnterLeft 0.44s var(--ease-apple) both; }
+.view-enter-depth { animation: viewEnterDepth 0.46s var(--ease-apple) both; }
 
-/* Scroll-Triggered Stagger Reveal */
-.scroll-reveal {
+body.is-leaving {
   opacity: 0;
-  transform: translateY(20px);
-  transition: opacity 0.62s var(--ease-apple), transform 0.62s var(--ease-apple);
-}
-.scroll-reveal.is-visible {
-  opacity: 1;
-  transform: translateY(0);
+  transition: opacity 0.18s var(--ease-apple);
 }
 
-/* Keyframes */
+/* Modals */
+.modal-backdrop {
+  background: rgba(17, 17, 17, 0.34);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: opacity 0.24s ease;
+}
+.modal-backdrop.is-closed {
+  opacity: 0;
+  pointer-events: none;
+}
+.modal-box {
+  transition: transform 0.34s var(--ease-apple), opacity 0.22s ease;
+}
+.modal-backdrop.is-closed .modal-box {
+  transform: translateY(12px) scale(0.98);
+  opacity: 0;
+}
+
 @keyframes hubFadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
 }
 @keyframes revealUp {
-  from { opacity: 0; transform: translateY(14px); }
+  from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
 }
-.reveal { animation: revealUp 0.52s var(--ease-apple) both; }
-.reveal-d1 { animation-delay: 0.06s; }
-.reveal-d2 { animation-delay: 0.12s; }
+.reveal { animation: revealUp 0.42s var(--ease-apple) both; }
 
 :focus-visible {
   outline: 2px solid #111111;
@@ -446,6 +388,8 @@ body.is-leaving {
 
 @media (max-width: 640px) {
   .stage-frame { border-radius: 22px; }
+  .id-card-face { padding: 22px; border-radius: 24px; }
+  .id-card-flipper { min-height: 332px; }
   input { font-size: 16px !important; }
 }
 
