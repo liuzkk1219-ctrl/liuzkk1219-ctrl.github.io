@@ -296,10 +296,7 @@
             <div id="stageLoupe" aria-hidden="true"></div>
 
             <div class="absolute inset-x-4 sm:inset-x-5 bottom-4 flex items-center justify-between gap-3 pointer-events-none">
-              <div class="flex items-center gap-2">
-                <span id="stageSlideLabel" class="px-3 py-1 rounded-full bg-white/92 backdrop-blur text-xs font-medium text-[#111111]">${esc(slide.label)}</span>
-                <span class="px-2.5 py-1 rounded-full bg-black/55 backdrop-blur text-[11px] text-white/90">按住放大窥视</span>
-              </div>
+              <span id="stageSlideLabel" class="px-3 py-1 rounded-full bg-white/92 backdrop-blur text-xs font-medium text-[#111111]">${esc(slide.label)}</span>
               <div class="flex items-center gap-1.5">
                 ${slides.map((_, si) => `<span data-slide-dot="${si}" class="h-1.5 rounded-full transition-all duration-300 ${si === state.activeSlideIdx ? "w-6 bg-white" : "w-1.5 bg-white/45"}"></span>`).join("")}
               </div>
@@ -314,11 +311,6 @@
   function renderIndexView(animClass) {
     return `
       <div class="w-full max-w-4xl mx-auto space-y-3.5 ${animClass}">
-        <div class="flex items-center justify-between px-1 pb-1 text-xs font-mono-num text-[#6e6e73]">
-          <span>ARCHIVE INDEX · 档案目录</span>
-          <span>${String(projects.length).padStart(2, "0")} SELECTED</span>
-        </div>
-
         ${projects.map((p, idx) => {
           const isOpen = state.openDossierId === p.id;
           const drawingCount = (p.drawings || []).length;
@@ -350,7 +342,7 @@
                         <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono-num text-[#6e6e73]">
                           <span>${esc(p.location || "")}</span>
                           <span>·</span>
-                          <span>${drawingCount} 张 A1 超清图纸</span>
+                          <span>${drawingCount} 张 A1 图纸</span>
                         </div>
                         <div class="flex flex-wrap gap-1.5">
                           ${(p.tags || []).map(t => `<span class="px-2.5 py-0.5 rounded-full bg-[#f2f2f5] text-[#424245] text-[11px]">${esc(t)}</span>`).join("")}
@@ -367,15 +359,6 @@
             </div>
           `;
         }).join("")}
-
-        <!-- Quiet Upcoming Dossier Slot -->
-        <div class="rounded-[24px] border border-dashed border-black/12 px-5 sm:px-7 py-5 flex items-center justify-between text-xs text-[#86868b]">
-          <div class="flex items-center gap-4 sm:gap-6">
-            <span class="font-mono-num">02</span>
-            <span>新专题筹备中</span>
-          </div>
-          <span class="font-mono-num">UPCOMING</span>
-        </div>
       </div>
     `;
   }
@@ -383,65 +366,80 @@
   // ==================== VIEW 3: 3D FLIPPABLE PHYSICAL MONOCHROME CARD ====================
   function renderMeView(animClass) {
     const keywords = Array.isArray(author.keywords) ? author.keywords : ["画图", "调研", "做网页"];
+    const schoolParts = String(author.school || "厦门大学嘉庚学院 · 风景园林").split("·").map(s => s.trim()).filter(Boolean);
     return `
-      <div class="w-full flex flex-col items-center justify-center gap-5 ${animClass}">
+      <div class="w-full flex flex-col items-center justify-center ${animClass}">
         <div class="id-card-scene">
           <div id="idCardTilt" class="id-card-tilt">
-            <div id="idCardFlipper" class="id-card-flipper ${state.cardFlipped ? "is-flipped" : ""}" role="button" tabindex="0" aria-label="点击翻转实体黑白名片">
-              <!-- FRONT FACE (Obsidian) -->
+            <div id="idCardFlipper" class="id-card-flipper ${state.cardFlipped ? "is-flipped" : ""}" role="button" tabindex="0" aria-label="翻转名片">
+              <!-- FRONT FACE (Obsidian Swiss Architectural Stock) -->
               <div class="id-card-face id-card-front">
+                <div class="id-card-frame" aria-hidden="true"></div>
                 <div class="id-card-glare" aria-hidden="true"></div>
+
                 <div class="relative z-10 flex items-start justify-between gap-3">
-                  <div id="cardKXray" class="k-xray-box" title="点击透视 7px 折纸模数">
+                  <div id="cardKXray" class="k-xray-box" aria-label="K 标志">
                     <img src="./assets/logo-k.svg" alt="K Logo" class="w-full h-full object-cover" />
                     <svg class="k-xray-overlay" viewBox="0 0 84 84" fill="none">
                       <path d="M21 0V84M42 0V84M63 0V84M0 21H84M0 42H84M0 63H84" stroke="rgba(255,255,255,0.34)" stroke-width="0.8" stroke-dasharray="2 2"/>
                       <path d="M28 42L64 6M28 42L64 78" stroke="#ffffff" stroke-width="1.1" stroke-dasharray="3 2"/>
                     </svg>
                   </div>
-                  <span class="font-mono-num text-[11px] tracking-[0.14em] text-white/45">${esc(author.id || "LSA23007")} · 2026</span>
-                </div>
-
-                <div class="relative z-10 space-y-2.5 my-4">
-                  <h1 class="font-display text-2xl sm:text-3xl font-bold tracking-tight">${esc(author.name || "柳志锟")} <span class="font-normal text-white/45">/ K</span></h1>
-                  <p class="text-sm sm:text-[15px] text-white/80 leading-[1.75]">${esc(author.statement || "风景园林在读，用画图与网页记录真实的空间边界。")}</p>
-                </div>
-
-                <div class="relative z-10 flex items-center justify-between gap-2 pt-3 border-t border-white/12">
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    ${keywords.map(k => `<span class="px-2.5 py-1 rounded-full bg-white/10 text-[11px] text-white/85">${esc(k)}</span>`).join("")}
+                  <div class="text-right font-mono-num leading-snug">
+                    <div class="text-[11px] tracking-[0.2em] text-white/75">2026</div>
+                    <div class="text-[10px] tracking-[0.16em] text-white/38 mt-0.5">${esc(author.id || "LSA23007")}</div>
                   </div>
-                  <span class="text-[11px] text-white/55 font-mono-num shrink-0">翻面 ↻</span>
+                </div>
+
+                <div class="relative z-10 space-y-2.5 my-3">
+                  <div class="flex items-baseline gap-2.5">
+                    <h1 class="font-display text-[28px] sm:text-[34px] font-bold tracking-[-0.02em] text-white leading-none">${esc(author.name || "柳志锟")}</h1>
+                    <span class="font-mono-num text-sm tracking-[0.14em] text-white/38">/ K</span>
+                  </div>
+                  <p class="text-[13px] sm:text-[14px] text-white/74 leading-[1.75] max-w-[330px]">${esc(author.statement || "风景园林在读，用画图与网页记录真实的空间边界。")}</p>
+                </div>
+
+                <div class="relative z-10 flex items-center justify-between gap-2 pt-3 border-t border-white/[0.1]">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    ${keywords.map(k => `<span class="px-2.5 py-0.5 rounded-full border border-white/15 bg-white/[0.04] text-[11px] tracking-[0.04em] text-white/82">${esc(k)}</span>`).join("")}
+                  </div>
+                  <span class="w-7 h-7 rounded-full border border-white/15 flex items-center justify-center text-[11px] text-white/55 font-mono-num shrink-0" aria-hidden="true">⇄</span>
                 </div>
               </div>
 
-              <!-- BACK FACE (Pure White) -->
+              <!-- BACK FACE (Architectural Cotton Stock) -->
               <div class="id-card-face id-card-back">
+                <div class="id-card-frame" aria-hidden="true"></div>
                 <div class="id-card-glare" aria-hidden="true"></div>
-                <div class="relative z-10 flex items-center justify-between gap-2 text-[11px] font-mono-num text-[#6e6e73]">
-                  <span>${esc(author.enName || "K · LIU ZHIKUN")}</span>
-                  <span>返回正面 ↺</span>
+
+                <div class="relative z-10 flex items-center justify-between gap-2">
+                  <span class="font-mono-num text-[11px] tracking-[0.16em] font-semibold text-[#111111]">${esc(author.enName || "K · LIU ZHIKUN")}</span>
+                  <div class="flex items-center gap-2 font-mono-num text-[10px] tracking-[0.12em] text-[#86868b]">
+                    <span>24.37°N 118.04°E</span>
+                    <span class="w-6 h-6 rounded-full border border-black/12 flex items-center justify-center text-[#515154]" aria-hidden="true">⇄</span>
+                  </div>
                 </div>
 
-                <div class="relative z-10 flex items-center gap-5 my-3">
-                  <img src="./assets/hub-qr.png" alt="作品集二维码" class="w-24 h-24 sm:w-28 sm:h-28 rounded-xl border border-black/10 p-1.5 bg-white shrink-0" />
+                <div class="relative z-10 flex items-center gap-4 sm:gap-5 my-3">
+                  <div class="p-1.5 rounded-2xl bg-white border border-black/10 shadow-[0_6px_18px_-10px_rgba(0,0,0,0.22)] shrink-0">
+                    <img src="./assets/hub-qr.png" alt="作品集二维码" class="w-20 h-20 sm:w-24 sm:h-24 rounded-lg block" />
+                  </div>
+                  <div class="w-px h-16 bg-black/[0.08] shrink-0" aria-hidden="true"></div>
                   <div class="space-y-1.5 min-w-0">
-                    <div class="text-sm font-bold text-[#111111]">${esc(author.school || "厦门大学嘉庚学院 · 风景园林")}</div>
-                    <div class="text-xs font-mono-num text-[#6e6e73] truncate">${esc(author.location || "XIAMEN · 厦门")}</div>
-                    <div class="text-[11px] font-mono-num text-[#86868b] truncate">liuzkk1219-ctrl.github.io</div>
+                    <div class="text-[14px] sm:text-[15px] font-bold tracking-tight text-[#111111] truncate">${esc(schoolParts[0] || "厦门大学嘉庚学院")}</div>
+                    ${schoolParts[1] ? `<div class="text-xs text-[#515154]">${esc(schoolParts[1])}</div>` : ""}
+                    <div class="text-[11px] font-mono-num text-[#86868b] truncate pt-0.5">liuzkk1219-ctrl.github.io</div>
                   </div>
                 </div>
 
                 <div class="relative z-10 flex items-center gap-2 pt-3 border-t border-black/[0.08]">
                   <button id="cardCopyBioBtn" type="button" class="pressable flex-1 py-2 px-3 rounded-full bg-[#111111] text-white text-xs font-medium hover:bg-neutral-800 cursor-pointer">复制简介</button>
-                  <button id="cardOpenShareBtn" type="button" class="pressable py-2 px-4 rounded-full bg-[#f2f2f5] text-[#111111] text-xs font-medium hover:bg-[#e5e5ea] cursor-pointer">保存分享卡</button>
+                  <button id="cardOpenShareBtn" type="button" class="pressable py-2 px-4 rounded-full bg-white border border-black/12 text-[#111111] text-xs font-medium hover:border-black/30 cursor-pointer">保存名片</button>
                 </div>
               </div>
             </div>
           </div>
         </div>
-
-        <p class="text-xs text-[#86868b] text-center">点击或左右轻划翻转名片 · 点 K 可透视 7px 折纸网格</p>
       </div>
     `;
   }
@@ -644,7 +642,10 @@
     let cardTheme = "light";
     let latestDataUrl = "";
     const isWechat = /MicroMessenger/i.test(navigator.userAgent || "");
-    if (wechatHint && isWechat) wechatHint.textContent = "微信内长按上方卡片即可直接「发送给朋友」或保存相册";
+    if (wechatHint && isWechat) {
+      wechatHint.textContent = "长按卡片转发或保存";
+      wechatHint.classList.remove("hidden");
+    }
 
     function loadImage(src) {
       return new Promise(resolve => {
