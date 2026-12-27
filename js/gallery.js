@@ -83,20 +83,25 @@
           <div class="board-frame shimmer-bg aspect-[1/1.414]">
             <img src="${esc(d.preview)}" alt="${esc(d.title)}" loading="eager" decoding="async" class="w-full h-full object-cover transition-opacity duration-300 opacity-0" onload="this.classList.remove('opacity-0'); this.parentElement.classList.remove('shimmer-bg');" />
             <div class="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/55 via-black/15 to-transparent flex items-end justify-between gap-2">
-              <span class="px-2.5 py-1 rounded-full bg-white/92 backdrop-blur text-[10px] font-mono-num font-semibold text-[#111111]">${esc(d.spec || ("图版 " + d.index))}</span>
-              <span class="board-zoom-pill px-3 py-1 rounded-full bg-white/92 backdrop-blur text-[11px] font-semibold text-[#111111] transition">高清放大 ↗</span>
+              <span class="px-2.5 py-1 rounded-full bg-white/92 backdrop-blur text-[10px] font-mono-num font-semibold text-[#111111]" data-decrypt>${esc(d.spec || ("图版 " + d.index))}</span>
+              <span class="board-zoom-pill px-3 py-1 rounded-full bg-white/92 backdrop-blur text-[11px] font-semibold text-[#111111] transition">高清查看 ↗</span>
             </div>
           </div>
           <div class="px-1">
             <div class="flex items-center justify-between gap-2">
-              <h2 class="font-editorial text-base sm:text-lg font-bold text-[#111111] leading-snug">${esc(d.title)}</h2>
-              <span class="font-mono-num text-[11px] text-[#86868b] shrink-0">${d.width && d.height ? `${d.width}×${d.height}` : "HD"}</span>
+              <h2 class="font-display text-base sm:text-lg font-bold text-[#111111] leading-snug">${esc(d.title)}</h2>
+              <span class="font-mono-num text-[11px] text-[#86868b] shrink-0" data-decrypt>${d.width && d.height ? `${d.width}×${d.height}` : "HD"}</span>
             </div>
-            <p class="mt-1 text-xs text-[#86868b] leading-relaxed">${esc(d.caption || "")}</p>
+            <p class="mt-1 text-xs text-[#6e6e73] leading-relaxed">${esc(d.caption || "")}</p>
           </div>
         </article>
       `).join("");
     }
+  }
+
+  if (window.MotionBits) {
+    window.MotionBits.initClickSpark();
+    window.MotionBits.hydrate(document);
   }
 
   // ==================== PRECISION DEEP-ZOOM LIGHTBOX ENGINE ====================
@@ -206,20 +211,25 @@
     const d = drawings[activeIdx];
     const token = ++hdLoadToken;
 
-    idxEl.textContent = `${String(activeIdx + 1).padStart(2, "0")} / ${String(drawings.length).padStart(2, "0")}`;
+    const idxStr = `${String(activeIdx + 1).padStart(2, "0")} / ${String(drawings.length).padStart(2, "0")}`;
+    if (window.MotionBits && window.MotionBits.runDecrypt) {
+      window.MotionBits.runDecrypt(idxEl, idxStr);
+    } else {
+      idxEl.textContent = idxStr;
+    }
     titleEl.textContent = d.title || "";
     miniImg.src = d.preview;
     resetCam(false);
 
     if (hdCache.has(d.hd)) {
       dzImg.src = d.hd;
-      hdBadge.textContent = `超清原图已就绪 · ${d.width || 3400}×${d.height || 4814}`;
+      hdBadge.textContent = `${d.width || 3400}×${d.height || 4814} HD`;
       return;
     }
 
     // Show fast preview immediately (0ms wait), then seamlessly upgrade to 3400px HD
     dzImg.src = d.preview;
-    hdBadge.textContent = "秒开预览 · 正在后台加载超清原图…";
+    hdBadge.textContent = "HD LOADING…";
 
     const hi = new Image();
     hi.decoding = "async";
@@ -227,7 +237,7 @@
       hdCache.set(d.hd, true);
       if (token !== hdLoadToken) return;
       dzImg.src = d.hd;
-      hdBadge.textContent = `超清原图已就绪 · ${d.width || hi.naturalWidth}×${d.height || hi.naturalHeight}`;
+      hdBadge.textContent = `${d.width || hi.naturalWidth}×${d.height || hi.naturalHeight} HD`;
     };
     hi.onload = () => {
       if (typeof hi.decode === "function") hi.decode().then(applyHd).catch(applyHd);
@@ -235,20 +245,15 @@
     };
     hi.onerror = () => {
       if (token !== hdLoadToken) return;
-      hdBadge.textContent = "标准高清预览";
+      hdBadge.textContent = "PREVIEW";
     };
     hi.src = d.hd;
   }
 
-  let hasShownHint = false;
   function openLightbox(index) {
     lightbox.classList.remove("is-closed");
     document.body.style.overflow = "hidden";
     loadBoard(index);
-    if (!hasShownHint) {
-      hasShownHint = true;
-      showToast("滚轮或双指无级缩放 · 双击细节放大");
-    }
   }
 
   function closeLightbox() {

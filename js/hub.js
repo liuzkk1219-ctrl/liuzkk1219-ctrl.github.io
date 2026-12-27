@@ -114,8 +114,23 @@
     });
   }
 
-  // ==================== VIEW 1: EXHIBITION STAGE + OPTICAL LOUPE ====================
-  let slideSwapTimer = null;
+  // ==================== VIEW 1: REACT BITS STACK PLATE DECK + OPTICAL LOUPE ====================
+  function updateStackPositions(slides) {
+    const stackEl = document.getElementById("plateStack");
+    if (!stackEl) return;
+    const total = slides.length;
+    stackEl.querySelectorAll(".plate-card").forEach((card) => {
+      const idx = Number(card.dataset.plateIdx);
+      const rel = (idx - state.activeSlideIdx + total) % total;
+      card.classList.remove("is-dragging", "is-flinging-left", "is-flinging-right");
+      card.style.transform = "";
+      if (rel === 0) card.dataset.stackPos = "0";
+      else if (rel === 1) card.dataset.stackPos = "1";
+      else if (rel === 2) card.dataset.stackPos = "2";
+      else card.dataset.stackPos = "hidden";
+    });
+  }
+
   function setActiveSlide(nextIdx) {
     const p = projects[state.activeProjectIdx] || projects[0];
     const slides = getProjectSlides(p);
@@ -123,56 +138,46 @@
     const normalized = (nextIdx + slides.length) % slides.length;
     if (normalized === state.activeSlideIdx) return;
     state.activeSlideIdx = normalized;
-    const slide = slides[normalized];
 
     document.querySelectorAll("[data-slide-idx]").forEach(btn => {
       const act = Number(btn.dataset.slideIdx) === normalized;
       btn.classList.toggle("active", act);
       btn.setAttribute("aria-selected", act ? "true" : "false");
     });
-    document.querySelectorAll("[data-slide-dot]").forEach(dot => {
-      const act = Number(dot.dataset.slideDot) === normalized;
-      dot.className = `h-1.5 rounded-full transition-all duration-300 ${act ? "w-6 bg-white" : "w-1.5 bg-white/45"}`;
-    });
 
-    const stage = document.getElementById("exhibitionStage");
-    const img = document.getElementById("stageVisualImg");
-    const labelEl = document.getElementById("stageSlideLabel");
-    if (stage) stage.href = slide.href;
-    if (labelEl) labelEl.textContent = slide.label;
+    updateStackPositions(slides);
 
-    if (img) {
-      if (slideSwapTimer) clearTimeout(slideSwapTimer);
-      img.classList.add("is-fading");
-      slideSwapTimer = setTimeout(() => {
-        const nextImg = new Image();
-        nextImg.decoding = "async";
-        nextImg.src = slide.src;
-        const commit = () => {
-          img.src = slide.src;
-          img.alt = `${p.title} - ${slide.label}`;
-          img.className = `stage-img ${slide.isAerial ? "is-aerial" : "object-top"}`;
-        };
-        if (typeof nextImg.decode === "function") nextImg.decode().then(commit).catch(commit);
-        else { nextImg.onload = commit; nextImg.onerror = commit; }
-      }, 115);
+    const counterEl = document.getElementById("stagePlateCounter");
+    const nextCounter = `${String(normalized + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
+    if (counterEl) {
+      if (window.MotionBits && window.MotionBits.runDecrypt) {
+        window.MotionBits.runDecrypt(counterEl, nextCounter);
+      } else {
+        counterEl.textContent = nextCounter;
+      }
     }
   }
 
   function bindExhibitionInteractions() {
-    const frameEl = document.getElementById("exhibitionStage");
+    const stackEl = document.getElementById("plateStack");
     const loupe = document.getElementById("stageLoupe");
-    const img = document.getElementById("stageVisualImg");
-    if (!frameEl || !loupe || !img) return;
+    if (!stackEl || !loupe) return;
 
+    const p = projects[state.activeProjectIdx] || projects[0];
+    const slides = getProjectSlides(p);
+
+    let activeCard = null;
     let holdTimer = null;
     let loupeActive = false;
+    let dragging = false;
+    let flung = false;
     let suppressClick = false;
     let downX = 0, downY = 0;
 
-    function positionLoupe(clientX, clientY) {
-      const r = frameEl.getBoundingClientRect();
-      if (!r.width || !r.height) return;
+    function positionLoupe(card, clientX, clientY) {
+      const r = stackEl.getBoundingClientRect();
+      const img = card.querySelector("img");
+      if (!r.width || !r.height || !img) return;
       const x = Math.max(0, Math.min(r.width, clientX - r.left));
       const y = Math.max(0, Math.min(r.height, clientY - r.top));
       const zoom = 2.6;
@@ -182,11 +187,11 @@
       loupe.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%) scale(1)`;
     }
 
-    function openLoupe(clientX, clientY) {
+    function openLoupe(card, clientX, clientY) {
       loupeActive = true;
       suppressClick = true;
       loupe.classList.add("is-open");
-      positionLoupe(clientX, clientY);
+      positionLoupe(card, clientX, clientY);
     }
 
     function closeLoupe() {
@@ -197,74 +202,115 @@
       }
     }
 
-    frameEl.addEventListener("pointerdown", (e) => {
-      downX = e.clientX;
-      downY = e.clientY;
-      suppressClick = false;
-      holdTimer = setTimeout(() => openLoupe(e.clientX, e.clientY), 190);
-    });
-
-    frameEl.addEventListener("pointermove", (e) => {
-      const r = frameEl.getBoundingClientRect();
-      if (loupeActive) {
-        positionLoupe(e.clientX, e.clientY);
+    stackEl.addEventListener("pointerdown", (e) => {
+      const card = e.target.closest(".plate-card");
+      if (!card) return;
+      if (card.dataset.stackPos === "1") {
+        e.preventDefault();
+        setActiveSlide(state.activeSlideIdx + 1);
         return;
       }
-      if (holdTimer && Math.hypot(e.clientX - downX, e.clientY - downY) > 10) {
-        clearTimeout(holdTimer);
-        holdTimer = null;
+      if (card.dataset.stackPos !== "0") return;
+
+      activeCard = card;
+      downX = e.clientX;
+      downY = e.clientY;
+      dragging = false;
+      flung = false;
+      suppressClick = false;
+      if (card.setPointerCapture) {
+        try { card.setPointerCapture(e.pointerId); } catch (_) {}
       }
-      if (e.pointerType === "mouse") {
-        const px = (e.clientX - r.left) / r.width;
-        const py = (e.clientY - r.top) / r.height;
-        frameEl.classList.add("is-tilting");
-        frameEl.style.transform = `perspective(1400px) rotateX(${((0.5 - py) * 5).toFixed(2)}deg) rotateY(${((px - 0.5) * 6).toFixed(2)}deg)`;
-      }
+      holdTimer = setTimeout(() => openLoupe(card, e.clientX, e.clientY), 210);
     });
 
-    frameEl.addEventListener("pointerup", (e) => {
+    stackEl.addEventListener("pointermove", (e) => {
+      if (!activeCard) return;
+      if (loupeActive) {
+        positionLoupe(activeCard, e.clientX, e.clientY);
+        return;
+      }
       const dx = e.clientX - downX;
       const dy = e.clientY - downY;
-      const wasLoupe = loupeActive;
-      closeLoupe();
-      if (!wasLoupe && Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-        suppressClick = true;
-        setActiveSlide(state.activeSlideIdx + (dx < 0 ? 1 : -1));
+      if (!dragging && Math.hypot(dx, dy) > 10) {
+        if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+        if (Math.abs(dx) > Math.abs(dy) * 0.9 && slides.length > 1) {
+          dragging = true;
+          suppressClick = true;
+          activeCard.classList.add("is-dragging");
+        }
+      }
+      if (dragging) {
+        const rot = Math.max(-12, Math.min(12, dx * 0.045));
+        const liftY = Math.max(-28, Math.min(28, dy * 0.14));
+        activeCard.style.transform = `translate3d(${dx.toFixed(1)}px, ${liftY.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg)`;
       }
     });
 
-    frameEl.addEventListener("pointercancel", closeLoupe);
-    frameEl.addEventListener("pointerleave", () => {
+    function finishGesture(e) {
+      const card = activeCard;
+      activeCard = null;
+      const wasLoupe = loupeActive;
       closeLoupe();
-      frameEl.classList.remove("is-tilting");
-      frameEl.style.transform = "perspective(1400px) rotateX(0deg) rotateY(0deg)";
-    });
-    frameEl.addEventListener("contextmenu", (e) => e.preventDefault());
-    frameEl.addEventListener("click", (e) => {
-      if (suppressClick) { e.preventDefault(); suppressClick = false; }
+      if (!card) return;
+
+      if (dragging && !wasLoupe) {
+        const dx = e.clientX - downX;
+        card.classList.remove("is-dragging");
+        if (Math.abs(dx) > 52 && slides.length > 1) {
+          flung = true;
+          card.style.transform = "";
+          card.classList.add(dx < 0 ? "is-flinging-left" : "is-flinging-right");
+          const dir = dx < 0 ? 1 : -1;
+          setTimeout(() => {
+            setActiveSlide(state.activeSlideIdx + dir);
+          }, 190);
+        } else {
+          card.style.transform = "";
+        }
+      }
+      dragging = false;
+    }
+
+    stackEl.addEventListener("pointerup", finishGesture);
+    stackEl.addEventListener("pointercancel", finishGesture);
+    stackEl.addEventListener("contextmenu", (e) => e.preventDefault());
+    stackEl.addEventListener("click", (e) => {
+      const card = e.target.closest(".plate-card");
+      if (!card) return;
+      if (card.dataset.stackPos !== "0" || suppressClick || flung) {
+        e.preventDefault();
+        suppressClick = false;
+        flung = false;
+      }
     });
   }
 
   function renderGalleryView(animClass) {
     const p = projects[state.activeProjectIdx] || projects[0];
     const slides = getProjectSlides(p);
-    const slide = slides[state.activeSlideIdx] || slides[0];
+    const total = slides.length;
     const drawingCount = (p.drawings || []).length;
     const galleryUrl = `./gallery.html?project=${encodeURIComponent(p.id)}`;
 
     return `
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 xl:gap-14 items-center ${animClass}">
         <div class="lg:col-span-5 flex flex-col justify-center space-y-5 lg:pr-4">
-          <div class="flex items-center gap-3 text-xs font-mono-num text-[#6e6e73]">
-            <span class="px-2.5 py-1 rounded-full bg-white border border-black/[0.08] text-[#111111] font-semibold">${esc(p.folio || "01")}</span>
-            <span>${esc(p.year)}</span>
+          <div class="flex items-center gap-2.5 text-xs font-mono-num text-[#6e6e73]">
+            <span class="px-2.5 py-1 rounded-full bg-white border border-black/[0.08] text-[#111111] font-semibold" data-decrypt data-decrypt-hover>${esc(p.folio || "01")}</span>
+            <span data-decrypt>${esc(p.year)}</span>
             <span class="opacity-35">/</span>
             <span>${esc(p.location || "")}</span>
           </div>
 
           <div class="space-y-3">
-            <h1 class="font-display text-3xl sm:text-5xl xl:text-[54px] font-bold text-[#111111] leading-[1.12]">${esc(p.title)}</h1>
+            <h1 class="font-display text-3xl sm:text-5xl xl:text-[54px] font-bold text-[#111111] leading-[1.12]" data-split>${esc(p.title)}</h1>
             <p class="text-[15px] sm:text-base text-[#515154] leading-[1.7] max-w-md">${esc(p.subtitle)}</p>
+            ${(p.tags && p.tags.length) ? `
+              <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                ${p.tags.map(t => `<span class="px-2.5 py-0.5 rounded-full border border-black/[0.09] bg-white/65 text-[11px] text-[#515154]">${esc(t)}</span>`).join("")}
+              </div>
+            ` : ""}
           </div>
 
           ${slides.length > 1 ? `
@@ -277,12 +323,12 @@
 
           <div class="pt-1 flex flex-wrap items-center gap-3">
             ${drawingCount > 0 ? `
-              <a href="${galleryUrl}" class="pressable inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#111111] text-white text-sm font-medium hover:bg-neutral-800 shadow-[0_10px_24px_-10px_rgba(0,0,0,0.45)]">
+              <a href="${galleryUrl}" data-magnet class="pressable inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#111111] text-white text-sm font-medium hover:bg-neutral-800 shadow-[0_10px_24px_-10px_rgba(0,0,0,0.45)]">
                 <span>设计图纸画廊</span>
                 <span class="font-mono-num text-xs opacity-65">${drawingCount}</span>
               </a>
             ` : ""}
-            <a href="${esc(p.url)}" class="pressable inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white border border-black/12 text-[#111111] text-sm font-medium hover:border-black/30">
+            <a href="${esc(p.url)}" data-magnet class="pressable inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white border border-black/12 text-[#111111] text-sm font-medium hover:border-black/30">
               <span>专题网站</span>
               <span>↗</span>
             </a>
@@ -290,18 +336,26 @@
         </div>
 
         <div class="lg:col-span-7">
-          <a id="exhibitionStage" href="${esc(slide.href)}" class="stage-frame block w-full aspect-[4/3] sm:aspect-[16/11] lg:h-[64vh] lg:min-h-[430px] lg:max-h-[650px] lg:aspect-auto cursor-pointer" aria-label="进入 ${esc(p.title)} 图纸画廊">
-            <img id="stageVisualImg" src="${esc(slide.src)}" alt="${esc(p.title)} - ${esc(slide.label)}" class="stage-img ${slide.isAerial ? "is-aerial" : "object-top"}" />
-            <div class="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent pointer-events-none"></div>
-            <div id="stageLoupe" aria-hidden="true"></div>
-
-            <div class="absolute inset-x-4 sm:inset-x-5 bottom-4 flex items-center justify-between gap-3 pointer-events-none">
-              <span id="stageSlideLabel" class="px-3 py-1 rounded-full bg-white/92 backdrop-blur text-xs font-medium text-[#111111]">${esc(slide.label)}</span>
-              <div class="flex items-center gap-1.5">
-                ${slides.map((_, si) => `<span data-slide-dot="${si}" class="h-1.5 rounded-full transition-all duration-300 ${si === state.activeSlideIdx ? "w-6 bg-white" : "w-1.5 bg-white/45"}"></span>`).join("")}
-              </div>
+          <div class="plate-stack-wrap">
+            <div id="plateStack" class="plate-stack" aria-label="${esc(p.title)} 图版牌堆">
+              ${slides.map((s, si) => {
+                const rel = (si - state.activeSlideIdx + total) % total;
+                const pos = rel <= 2 ? String(rel) : "hidden";
+                return `
+                  <a href="${esc(s.href)}" class="plate-card block" data-plate-idx="${si}" data-stack-pos="${pos}" aria-label="${esc(p.title)} - ${esc(s.label)}">
+                    <img src="${esc(s.src)}" alt="${esc(p.title)} - ${esc(s.label)}" class="stage-img ${s.isAerial ? "is-aerial" : "object-top"}" />
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/36 via-transparent to-transparent pointer-events-none"></div>
+                    <div class="absolute inset-x-4 sm:inset-x-5 bottom-4 flex items-center justify-between gap-3 pointer-events-none">
+                      <span class="px-3 py-1 rounded-full bg-white/92 backdrop-blur text-xs font-medium text-[#111111]">${esc(s.label)}</span>
+                      <span class="px-2.5 py-1 rounded-full bg-black/50 backdrop-blur text-[11px] font-mono-num text-white/90">${String(si + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}</span>
+                    </div>
+                  </a>
+                `;
+              }).join("")}
+              <div id="stageLoupe" aria-hidden="true"></div>
             </div>
-          </a>
+            <div class="sr-only" id="stagePlateCounter">${String(state.activeSlideIdx + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}</div>
+          </div>
         </div>
       </div>
     `;
@@ -319,11 +373,11 @@
             <div class="dossier-row ${isOpen ? "is-open" : ""}" data-dossier-id="${esc(p.id)}">
               <button type="button" data-dossier-toggle="${esc(p.id)}" class="w-full p-5 sm:px-7 sm:py-6 flex items-center justify-between gap-4 text-left cursor-pointer">
                 <div class="flex items-baseline sm:items-center gap-4 sm:gap-6 min-w-0">
-                  <span class="font-mono-num text-sm font-semibold text-[#6e6e73] shrink-0">${esc(p.folio || String(idx + 1).padStart(2, "0"))}</span>
+                  <span class="font-mono-num text-sm font-semibold text-[#6e6e73] shrink-0" data-decrypt>${esc(p.folio || String(idx + 1).padStart(2, "0"))}</span>
                   <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-2.5">
-                      <h2 class="font-display text-lg sm:text-2xl font-bold text-[#111111]">${esc(p.title)}</h2>
-                      <span class="font-mono-num text-xs text-[#6e6e73]">${esc(p.year)}</span>
+                      <h2 class="font-display text-lg sm:text-2xl font-bold text-[#111111]" data-split>${esc(p.title)}</h2>
+                      <span class="font-mono-num text-xs text-[#6e6e73]" data-decrypt>${esc(p.year)}</span>
                     </div>
                     <p class="text-xs sm:text-sm text-[#6e6e73] mt-0.5 truncate">${esc(p.subtitle)}</p>
                   </div>
@@ -349,8 +403,8 @@
                         </div>
                       </div>
                       <div class="flex flex-wrap items-center gap-2.5">
-                        ${drawingCount > 0 ? `<a href="${galleryUrl}" class="pressable px-4 py-2 rounded-full bg-[#111111] text-white text-xs font-medium hover:bg-neutral-800">设计图纸画廊 (${drawingCount})</a>` : ""}
-                        <a href="${esc(p.url)}" class="pressable px-4 py-2 rounded-full bg-[#f2f2f5] text-[#111111] text-xs font-medium hover:bg-[#e5e5ea]">专题网站 ↗</a>
+                        ${drawingCount > 0 ? `<a href="${galleryUrl}" data-magnet class="pressable px-4 py-2 rounded-full bg-[#111111] text-white text-xs font-medium hover:bg-neutral-800">设计图纸画廊 (${drawingCount})</a>` : ""}
+                        <a href="${esc(p.url)}" data-magnet class="pressable px-4 py-2 rounded-full bg-[#f2f2f5] text-[#111111] text-xs font-medium hover:bg-[#e5e5ea]">专题网站 ↗</a>
                       </div>
                     </div>
                   </div>
@@ -386,14 +440,14 @@
                     </svg>
                   </div>
                   <div class="text-right font-mono-num leading-snug">
-                    <div class="text-[11px] tracking-[0.2em] text-white/75">2026</div>
-                    <div class="text-[10px] tracking-[0.16em] text-white/38 mt-0.5">${esc(author.id || "LSA23007")}</div>
+                    <div class="text-[11px] tracking-[0.2em] text-white/75" data-decrypt>2026</div>
+                    <div class="text-[10px] tracking-[0.16em] text-white/38 mt-0.5" data-decrypt data-decrypt-hover>${esc(author.id || "LSA23007")}</div>
                   </div>
                 </div>
 
                 <div class="relative z-10 space-y-2.5 my-3">
                   <div class="flex items-baseline gap-2.5">
-                    <h1 class="font-display text-[28px] sm:text-[34px] font-bold tracking-[-0.02em] text-white leading-none">${esc(author.name || "柳志锟")}</h1>
+                    <h1 class="font-display text-[28px] sm:text-[34px] font-bold tracking-[-0.02em] text-white leading-none" data-split>${esc(author.name || "柳志锟")}</h1>
                     <span class="font-mono-num text-sm tracking-[0.14em] text-white/38">/ K</span>
                   </div>
                   <p class="text-[13px] sm:text-[14px] text-white/74 leading-[1.75] max-w-[330px]">${esc(author.statement || "风景园林在读，用画图与网页记录真实的空间边界。")}</p>
@@ -413,9 +467,9 @@
                 <div class="id-card-glare" aria-hidden="true"></div>
 
                 <div class="relative z-10 flex items-center justify-between gap-2">
-                  <span class="font-mono-num text-[11px] tracking-[0.16em] font-semibold text-[#111111]">${esc(author.enName || "K · LIU ZHIKUN")}</span>
+                  <span class="font-mono-num text-[11px] tracking-[0.16em] font-semibold text-[#111111]" data-decrypt>${esc(author.enName || "K · LIU ZHIKUN")}</span>
                   <div class="flex items-center gap-2 font-mono-num text-[10px] tracking-[0.12em] text-[#86868b]">
-                    <span>24.37°N 118.04°E</span>
+                    <span data-decrypt data-decrypt-hover>24.37°N 118.04°E</span>
                     <span class="w-6 h-6 rounded-full border border-black/12 flex items-center justify-center text-[#515154]" aria-hidden="true">⇄</span>
                   </div>
                 </div>
@@ -433,8 +487,8 @@
                 </div>
 
                 <div class="relative z-10 flex items-center gap-2 pt-3 border-t border-black/[0.08]">
-                  <button id="cardCopyBioBtn" type="button" class="pressable flex-1 py-2 px-3 rounded-full bg-[#111111] text-white text-xs font-medium hover:bg-neutral-800 cursor-pointer">复制简介</button>
-                  <button id="cardOpenShareBtn" type="button" class="pressable py-2 px-4 rounded-full bg-white border border-black/12 text-[#111111] text-xs font-medium hover:border-black/30 cursor-pointer">保存名片</button>
+                  <button id="cardCopyBioBtn" type="button" data-magnet class="pressable flex-1 py-2 px-3 rounded-full bg-[#111111] text-white text-xs font-medium hover:bg-neutral-800 cursor-pointer">复制简介</button>
+                  <button id="cardOpenShareBtn" type="button" data-magnet class="pressable py-2 px-4 rounded-full bg-white border border-black/12 text-[#111111] text-xs font-medium hover:border-black/30 cursor-pointer">保存名片</button>
                 </div>
               </div>
             </div>
@@ -500,6 +554,15 @@
       startY = e.clientY;
       swiped = false;
     });
+    function toggleFlip() {
+      state.cardFlipped = !state.cardFlipped;
+      flipper.classList.toggle("is-flipped", state.cardFlipped);
+      if (state.cardFlipped && window.MotionBits && window.MotionBits.decryptText) {
+        const back = flipper.querySelector(".id-card-back");
+        if (back) setTimeout(() => window.MotionBits.decryptText(back), 180);
+      }
+    }
+
     flipper.addEventListener("pointerup", (e) => {
       resetTilt();
       if (e.target.closest("button, #cardKXray")) return;
@@ -507,21 +570,18 @@
       const dy = e.clientY - startY;
       if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) {
         swiped = true;
-        state.cardFlipped = !state.cardFlipped;
-        flipper.classList.toggle("is-flipped", state.cardFlipped);
+        toggleFlip();
       }
     });
     flipper.addEventListener("click", (e) => {
       if (e.target.closest("button, #cardKXray")) return;
       if (swiped) { swiped = false; return; }
-      state.cardFlipped = !state.cardFlipped;
-      flipper.classList.toggle("is-flipped", state.cardFlipped);
+      toggleFlip();
     });
     flipper.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
-        state.cardFlipped = !state.cardFlipped;
-        flipper.classList.toggle("is-flipped", state.cardFlipped);
+        toggleFlip();
       }
     });
   }
@@ -545,6 +605,9 @@
     } else {
       stage.innerHTML = renderMeView(animClass);
       bindMeCardInteractions();
+    }
+    if (window.MotionBits && window.MotionBits.hydrate) {
+      window.MotionBits.hydrate(stage);
     }
     syncAllNavs();
   }
@@ -851,6 +914,10 @@
     initSpotlightSearch();
     initShareCardSheet();
     initEvents();
+    if (window.MotionBits) {
+      window.MotionBits.initClickSpark();
+      window.MotionBits.hydrate(document);
+    }
     setTimeout(preloadSlides, 300);
   }
 

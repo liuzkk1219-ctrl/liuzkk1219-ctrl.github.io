@@ -1,0 +1,242 @@
+/**
+ * MotionBits — 零打包纯原生动效引擎（灵感源自 React Bits 开源动效库）
+ * 包含 4 个契合瑞士黑白建筑美学的克制物理动效：
+ * 1. SplitText     — 逐字遮罩弹簧升起（支持中英文零抖动）
+ * 2. DecryptedText — 建筑等宽编号/坐标乱码解码定格
+ * 3. Magnet        — 桌面端主按钮阻尼磁吸微跟随
+ * 4. ClickSpark    — 全局点击极细黑白建筑刻度线放射反馈
+ */
+(function () {
+  const reducedMotion = () =>
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const hasFinePointer = () =>
+    window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+  // ==================== 1. SPLIT TEXT ====================
+  function splitText(root) {
+    const scope = root || document;
+    const nodes = scope.querySelectorAll("[data-split]");
+    nodes.forEach((el) => {
+      if (el.dataset.splitDone === "1") return;
+      const raw = el.textContent || "";
+      if (!raw.trim()) return;
+      el.dataset.splitDone = "1";
+      el.setAttribute("aria-label", raw);
+
+      if (reducedMotion()) return;
+
+      const chars = Array.from(raw);
+      const step = Number(el.dataset.splitStep || 26);
+      const baseDelay = Number(el.dataset.splitDelay || 20);
+      el.textContent = "";
+      const frag = document.createDocumentFragment();
+      chars.forEach((ch, idx) => {
+        if (ch === " ") {
+          frag.appendChild(document.createTextNode(" "));
+          return;
+        }
+        const mask = document.createElement("span");
+        mask.className = "mb-split-mask";
+        mask.setAttribute("aria-hidden", "true");
+        const inner = document.createElement("span");
+        inner.className = "mb-split-char";
+        inner.textContent = ch;
+        inner.style.animationDelay = `${baseDelay + idx * step}ms`;
+        mask.appendChild(inner);
+        frag.appendChild(mask);
+      });
+      el.appendChild(frag);
+    });
+  }
+
+  // ==================== 2. DECRYPTED TEXT ====================
+  const GLYPHS = "0123456789ABCDEF·/°NE";
+
+  function runDecrypt(el, targetText) {
+    const finalStr = targetText != null ? String(targetText) : (el.dataset.decryptText || el.textContent || "");
+    el.dataset.decryptText = finalStr;
+    if (reducedMotion() || !finalStr) {
+      el.textContent = finalStr;
+      return;
+    }
+    if (el._mbDecryptTimer) clearInterval(el._mbDecryptTimer);
+
+    const chars = Array.from(finalStr);
+    const keepStatic = (c) => /[\s·/°•\-—|:，。,.]/.test(c);
+    let revealed = 0;
+    let tick = 0;
+    const totalTicks = Math.max(10, Math.min(22, chars.length * 2));
+
+    el._mbDecryptTimer = setInterval(() => {
+      tick++;
+      revealed = Math.floor((tick / totalTicks) * chars.length);
+      let out = "";
+      for (let i = 0; i < chars.length; i++) {
+        if (i < revealed || keepStatic(chars[i])) {
+          out += chars[i];
+        } else {
+          out += GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+        }
+      }
+      el.textContent = out;
+      if (tick >= totalTicks) {
+        clearInterval(el._mbDecryptTimer);
+        el._mbDecryptTimer = null;
+        el.textContent = finalStr;
+      }
+    }, 26);
+  }
+
+  function decryptText(root) {
+    const scope = root || document;
+    scope.querySelectorAll("[data-decrypt]").forEach((el) => {
+      const txt = el.dataset.decryptText || el.textContent || "";
+      el.dataset.decryptText = txt;
+      runDecrypt(el, txt);
+      if (el.dataset.decryptHover !== undefined && !el.dataset.decryptHoverBound && hasFinePointer()) {
+        el.dataset.decryptHoverBound = "1";
+        el.addEventListener("pointerenter", () => runDecrypt(el, el.dataset.decryptText));
+      }
+    });
+  }
+
+  // ==================== 3. MAGNET ====================
+  function bindMagnet(root) {
+    if (!hasFinePointer() || reducedMotion()) return;
+    const scope = root || document;
+    scope.querySelectorAll("[data-magnet]").forEach((el) => {
+      if (el.dataset.magnetBound === "1") return;
+      el.dataset.magnetBound = "1";
+      const strength = Number(el.dataset.magnetStrength || 0.2);
+      const maxShift = Number(el.dataset.magnetMax || 5.5);
+
+      el.addEventListener("pointermove", (e) => {
+        const r = el.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        const dx = Math.max(-maxShift, Math.min(maxShift, (e.clientX - (r.left + r.width / 2)) * strength));
+        const dy = Math.max(-maxShift, Math.min(maxShift, (e.clientY - (r.top + r.height / 2)) * strength));
+        el.classList.add("mb-magnet-active");
+        el.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+      });
+      el.addEventListener("pointerleave", () => {
+        el.classList.remove("mb-magnet-active");
+        el.style.transform = "";
+      });
+    });
+  }
+
+  // ==================== 4. CLICK SPARK (Architectural Monochrome Ticks) ====================
+  let sparkInited = false;
+  function initClickSpark() {
+    if (sparkInited || reducedMotion()) return;
+    sparkInited = true;
+
+    const canvas = document.createElement("canvas");
+    canvas.id = "mbClickSparkCanvas";
+    canvas.setAttribute("aria-hidden", "true");
+    canvas.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:95;";
+    document.body.appendChild(canvas);
+
+    const ctx = canvas.getContext("2d");
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(window.innerWidth * dpr);
+      canvas.height = Math.floor(window.innerHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    window.addEventListener("resize", resize, { passive: true });
+
+    const sparks = [];
+    let rafId = null;
+
+    function detectDarkSurface(target) {
+      let node = target;
+      while (node && node !== document.body && node !== document.documentElement) {
+        if (node.classList && (node.classList.contains("id-card-front") || node.id === "dzLightbox")) {
+          if (node.id === "dzLightbox" && node.classList.contains("wall-light")) return false;
+          return true;
+        }
+        const bg = window.getComputedStyle(node).backgroundColor;
+        if (bg && bg !== "rgba(0, 0, 0, 0)" && bg !== "transparent") {
+          const m = bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+          if (m) {
+            const lum = (Number(m[1]) * 299 + Number(m[2]) * 587 + Number(m[3]) * 114) / 1000;
+            return lum < 110;
+          }
+        }
+        node = node.parentElement;
+      }
+      return false;
+    }
+
+    function loop(now) {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i];
+        const t = (now - s.start) / s.duration;
+        if (t >= 1) {
+          sparks.splice(i, 1);
+          continue;
+        }
+        const ease = 1 - Math.pow(1 - t, 3);
+        const dist = ease * s.radius;
+        const len = s.len * (1 - ease * 0.72);
+        const alpha = (1 - t) * 0.72;
+
+        ctx.strokeStyle = s.dark ? `rgba(255,255,255,${alpha.toFixed(3)})` : `rgba(17,17,17,${alpha.toFixed(3)})`;
+        ctx.lineWidth = 1.15;
+        ctx.lineCap = "round";
+
+        for (let k = 0; k < s.count; k++) {
+          const ang = (Math.PI * 2 * k) / s.count + s.offset;
+          const x1 = s.x + Math.cos(ang) * dist;
+          const y1 = s.y + Math.sin(ang) * dist;
+          const x2 = s.x + Math.cos(ang) * (dist + len);
+          const y2 = s.y + Math.sin(ang) * (dist + len);
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+        }
+      }
+      if (sparks.length > 0) {
+        rafId = requestAnimationFrame(loop);
+      } else {
+        rafId = null;
+      }
+    }
+
+    document.addEventListener("pointerdown", (e) => {
+      if (e.button && e.button !== 0) return;
+      sparks.push({
+        x: e.clientX,
+        y: e.clientY,
+        start: performance.now(),
+        duration: 340,
+        radius: 17,
+        len: 7,
+        count: 8,
+        offset: Math.PI / 8,
+        dark: detectDarkSurface(e.target)
+      });
+      if (!rafId) rafId = requestAnimationFrame(loop);
+    }, { passive: true });
+  }
+
+  function hydrate(root) {
+    splitText(root);
+    decryptText(root);
+    bindMagnet(root);
+  }
+
+  window.MotionBits = {
+    splitText,
+    decryptText,
+    runDecrypt,
+    bindMagnet,
+    initClickSpark,
+    hydrate
+  };
+})();

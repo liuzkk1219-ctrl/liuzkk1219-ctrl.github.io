@@ -9,7 +9,7 @@
   <title>设计图纸画廊 · K 作品集</title>
   <link rel="preconnect" href="https://cdn.tailwindcss.com" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <link rel="stylesheet" href="./styles/hub.css" />
+  <link rel="stylesheet" href="./styles/hub.css?v=20261227c" />
   <style>
     .board-frame {
       position: relative;
@@ -152,10 +152,10 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <button id="shareGalleryBtn" type="button" class="pressable px-3.5 py-2 rounded-full bg-white/85 border border-black/10 text-xs text-[#515154] hover:text-[#111111] hover:border-black/25 cursor-pointer">
+        <button id="shareGalleryBtn" type="button" data-magnet class="pressable px-3.5 py-2 rounded-full bg-white/85 border border-black/10 text-xs text-[#515154] hover:text-[#111111] hover:border-black/25 cursor-pointer">
           复制链接
         </button>
-        <a id="galSiteLink" href="./" class="pressable hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#111111] text-white text-xs font-medium hover:bg-neutral-800">
+        <a id="galSiteLink" href="./" data-magnet class="pressable hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#111111] text-white text-xs font-medium hover:bg-neutral-800">
           <span>专题网站</span>
           <span>↗</span>
         </a>
@@ -166,17 +166,16 @@
   <main class="flex-1 w-full max-w-[1600px] mx-auto px-5 sm:px-8 lg:px-14 py-7 sm:py-10 space-y-8">
     <!-- Minimal Widescreen Title Row (Zero Text Clutter) -->
     <section class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 reveal">
-      <div class="space-y-1.5">
+      <div class="space-y-2">
         <div class="flex items-center gap-2.5 text-xs font-mono-num text-[#6e6e73]">
-          <span id="galMetaFolio">01 · 2026</span>
+          <span id="galMetaFolio" data-decrypt>01 · 2026</span>
           <span class="opacity-35">/</span>
-          <span id="galMetaCount">共 2 张 A1 图纸</span>
+          <span id="galMetaCount" data-decrypt>共 2 张 A1 图纸</span>
         </div>
-        <h1 id="galTitle" class="font-display text-2xl sm:text-4xl font-bold text-[#111111]"></h1>
+        <h1 id="galTitle" class="font-display text-2xl sm:text-4xl font-bold text-[#111111]" data-split></h1>
         <p id="galSubtitle" class="text-sm text-[#515154]"></p>
       </div>
       <div class="flex items-center gap-2 shrink-0">
-        <span class="text-xs text-[#6e6e73] hidden md:inline">点击任意图版进入 3400px 超清漫游</span>
         <a id="galSiteLinkMobile" href="./" class="pressable sm:hidden inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#111111] text-white text-xs font-medium">
           <span>专题网站 ↗</span>
         </a>
@@ -191,7 +190,7 @@
   <footer class="w-full border-t border-black/[0.06] bg-white/55 backdrop-blur mt-10">
     <div class="w-full max-w-[1600px] mx-auto px-5 sm:px-8 lg:px-14 h-12 flex items-center justify-between text-xs text-[#6e6e73]">
       <span id="galFooterAuthor">K · 柳志锟</span>
-      <span class="font-mono-num">A1 DRAWING GALLERY</span>
+      <span class="font-mono-num" data-decrypt>A1 DRAWING GALLERY</span>
     </div>
   </footer>
 
@@ -203,15 +202,15 @@
         <span id="dzBoardIndex" class="font-mono-num text-[11px] px-2.5 py-1 rounded-full dz-glass shrink-0">01 / 02</span>
         <div class="min-w-0">
           <div id="dzBoardTitle" class="text-xs sm:text-sm font-semibold truncate"></div>
-          <div id="dzHdBadge" class="text-[10px] font-mono-num opacity-65 mt-0.5">秒开预览 · 正在加载超清原图…</div>
+          <div id="dzHdBadge" class="text-[10px] font-mono-num opacity-65 mt-0.5">3400px HD</div>
         </div>
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <button id="dzWallToggleBtn" type="button" class="pressable dz-glass px-3 py-1.5 rounded-full text-[11px] font-medium cursor-pointer" title="切换展墙背景">
+        <button id="dzWallToggleBtn" type="button" data-magnet class="pressable dz-glass px-3 py-1.5 rounded-full text-[11px] font-medium cursor-pointer" title="切换展墙背景">
           浅灰展墙
         </button>
-        <button id="dzCloseBtn" type="button" class="pressable dz-glass w-9 h-9 rounded-full flex items-center justify-center text-sm cursor-pointer" aria-label="关闭高清看图">✕</button>
+        <button id="dzCloseBtn" type="button" data-magnet class="pressable dz-glass w-9 h-9 rounded-full flex items-center justify-center text-sm cursor-pointer" aria-label="关闭高清看图">✕</button>
       </div>
     </div>
 
@@ -248,7 +247,8 @@
   <!-- Toast Container -->
   <div id="toastWrap" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[80] pointer-events-none flex flex-col items-center gap-2"></div>
 
-  <script src="./data/projects.config.js"></script>
-  <script src="./js/gallery.js"></script>
+  <script src="./data/projects.config.js?v=20261227c"></script>
+  <script src="./js/motion-bits.js?v=20261227c"></script>
+  <script src="./js/gallery.js?v=20261227c"></script>
 </body>
 </html>

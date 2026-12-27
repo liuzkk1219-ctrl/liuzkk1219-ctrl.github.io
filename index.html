@@ -14,7 +14,7 @@
   <title>K · 柳志锟作品集</title>
   <link rel="preconnect" href="https://cdn.tailwindcss.com" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <link rel="stylesheet" href="./styles/hub.css?v=20261227b" />
+  <link rel="stylesheet" href="./styles/hub.css?v=20261227c" />
 </head>
 <body class="min-h-[100dvh] flex flex-col">
 
@@ -39,10 +39,10 @@
 
       <!-- Right Minimal Utilities -->
       <div class="flex items-center gap-2 shrink-0">
-        <button id="openSearchBtn" type="button" class="pressable w-9 h-9 rounded-full bg-white/85 border border-black/10 text-[#515154] hover:border-black/25 hover:text-[#111111] flex items-center justify-center cursor-pointer" aria-label="快速搜索 (⌘K)" title="搜索 (⌘K)">
+        <button id="openSearchBtn" type="button" data-magnet class="pressable w-9 h-9 rounded-full bg-white/85 border border-black/10 text-[#515154] hover:border-black/25 hover:text-[#111111] flex items-center justify-center cursor-pointer" aria-label="快速搜索 (⌘K)" title="搜索 (⌘K)">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
         </button>
-        <button id="shareHubBtn" type="button" class="pressable px-4 py-2 rounded-full bg-[#111111] text-white text-xs sm:text-[13px] font-medium whitespace-nowrap hover:bg-neutral-800 cursor-pointer">
+        <button id="shareHubBtn" type="button" data-magnet class="pressable px-4 py-2 rounded-full bg-[#111111] text-white text-xs sm:text-[13px] font-medium whitespace-nowrap hover:bg-neutral-800 cursor-pointer">
           分享
         </button>
       </div>
@@ -58,7 +58,7 @@
   <footer class="hidden md:block w-full border-t border-black/[0.06] bg-white/55 backdrop-blur">
     <div class="w-full max-w-[1600px] mx-auto px-8 lg:px-14 h-11 flex items-center justify-between text-xs text-[#6e6e73]">
       <span id="footerAuthor">K · 柳志锟</span>
-      <span class="font-mono-num">2026</span>
+      <span class="font-mono-num" data-decrypt>2026</span>
     </div>
   </footer>
 
@@ -124,7 +124,8 @@
   <!-- Toast Container -->
   <div id="toastWrap" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[60] pointer-events-none flex flex-col items-center gap-2"></div>
 
-  <script src="./data/projects.config.js?v=20261227b"></script>
-  <script src="./js/hub.js?v=20261227b"></script>
+  <script src="./data/projects.config.js?v=20261227c"></script>
+  <script src="./js/motion-bits.js?v=20261227c"></script>
+  <script src="./js/hub.js?v=20261227c"></script>
 </body>
 </html>
