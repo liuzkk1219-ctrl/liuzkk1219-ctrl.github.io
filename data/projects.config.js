@@ -52,6 +52,20 @@ window.HUB_CONFIG = {
           height: 4814
         }
       ]
+    },
+    {
+      id: "xiangshan-park-for-one",
+      folio: "02",
+      year: "2026",
+      category: "景观 · 滨水设计",
+      title: "一席之地 · 香山湿地公园",
+      subtitle: "从一个人的停留出发，让人与人、人与水之间的距离可以自主选择。",
+      location: "漳州 · 香山湿地公园",
+      cover: "https://liuzkk1219-ctrl.github.io/xiangshan-park-for-one/assets/images/hero-aerial.webp",
+      coverLabel: "设计鸟瞰",
+      tags: ["滨水景观", "距离的自由", "交互展厅"],
+      url: "https://liuzkk1219-ctrl.github.io/xiangshan-park-for-one/",
+      drawings: []
     }
   ]
 };
