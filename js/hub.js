@@ -65,10 +65,10 @@
     const slides = [];
     if (p.cover) {
       slides.push({
-        label: "实景航拍",
+        label: p.coverLabel || "实景航拍",
         src: p.cover,
         isAerial: true,
-        href: `./gallery.html?project=${encodeURIComponent(p.id)}`
+        href: (p.drawings || []).length ? `./gallery.html?project=${encodeURIComponent(p.id)}` : p.url
       });
     }
     (p.drawings || []).forEach((d, i) => {
@@ -308,6 +308,16 @@
             <span>${esc(p.location || "")}</span>
           </div>
 
+          ${projects.length > 1 ? `
+            <div class="flex flex-wrap items-center gap-3" role="tablist" aria-label="切换作品">
+              ${projects.map((project, pi) => `
+                <button type="button" data-project-idx="${pi}" class="plate-tab ${pi === state.activeProjectIdx ? "active" : ""}" role="tab" aria-selected="${pi === state.activeProjectIdx ? "true" : "false"}">
+                  <span class="font-mono-num text-[10px] opacity-55">${esc(project.folio)}</span>
+                  <span>${esc(project.title.split(" · ")[0])}</span>
+                </button>
+              `).join("")}
+            </div>
+          ` : ""}
           <div class="space-y-3">
             <h1 class="font-display text-[32px] sm:text-[44px] xl:text-[52px] font-bold ink-primary leading-[1.12]" data-split>${esc(p.title)}</h1>
             <p class="text-[14px] sm:text-[15px] ink-secondary leading-[1.72] max-w-sm">${esc(p.subtitle)}</p>
@@ -391,7 +401,7 @@
               <div class="dossier-drawer">
                 <div class="dossier-drawer-inner">
                   <div class="px-5 sm:px-7 pb-6 pt-4 hairline-t grid grid-cols-1 sm:grid-cols-12 gap-5 items-center">
-                    <a href="${galleryUrl}" class="sm:col-span-5 block rounded-[14px] overflow-hidden aspect-[16/10] group" style="background: var(--surface-muted);">
+                    <a href="${esc(drawingCount > 0 ? galleryUrl : p.url)}" class="sm:col-span-5 block rounded-[14px] overflow-hidden aspect-[16/10] group" style="background: var(--surface-muted);">
                       <img src="${esc(p.cover)}" alt="${esc(p.title)}" class="w-full h-full object-cover grayscale contrast-105 group-hover:scale-105 transition duration-500" />
                     </a>
                     <div class="sm:col-span-7 flex flex-col justify-between gap-4">
@@ -399,7 +409,7 @@
                         <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono-num ink-muted">
                           <span>${esc(p.location || "")}</span>
                           <span>·</span>
-                          <span>${drawingCount} 张 A1 图纸</span>
+                          <span>${drawingCount > 0 ? `${drawingCount} 张 A1 图纸` : "专题网站"}</span>
                         </div>
                         <div class="flex flex-wrap items-center gap-3 text-[11px] ink-secondary">
                           ${(p.tags || []).map((t, ti) => `${ti > 0 ? '<span class="opacity-30">/</span>' : ""}<span>${esc(t)}</span>`).join("")}
@@ -939,6 +949,23 @@
     });
 
     document.getElementById("viewStage").addEventListener("click", (e) => {
+      const projectBtn = e.target.closest("[data-project-idx]");
+      if (projectBtn) {
+        const next = Number(projectBtn.dataset.projectIdx);
+        if (projects[next] && next !== state.activeProjectIdx) {
+          state.activeProjectIdx = next;
+          state.activeSlideIdx = 0;
+          const pane = document.getElementById("pane-gallery");
+          if (pane) {
+            pane.innerHTML = renderGalleryView("");
+            bindExhibitionInteractions();
+            if (window.MotionBits && window.MotionBits.hydrate) window.MotionBits.hydrate(pane);
+            const selected = pane.querySelector('[data-project-idx="' + next + '"]');
+            if (selected) selected.focus({ preventScroll: true });
+          }
+        }
+        return;
+      }
       const slideBtn = e.target.closest("[data-slide-idx]");
       if (slideBtn) { setActiveSlide(Number(slideBtn.dataset.slideIdx)); return; }
 
