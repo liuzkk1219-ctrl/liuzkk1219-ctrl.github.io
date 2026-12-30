@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#f5f5f7" />
-  <meta name="description" content="K · 柳志锟 — 风景园林在读，用画图与网页记录真实的空间边界。" />
+  <meta name="description" content="K · 柳志锟 — 眼里有人 · 脚下有土地 · 心中有社会。风景园林在读，以场地调研为起点，用空间图纸与数字界面记录公共生活。" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="K · 柳志锟作品集" />
-  <meta property="og:description" content="风景园林在读，用画图与网页记录真实的空间边界。" />
+  <meta property="og:description" content="眼里有人 · 脚下有土地 · 心中有社会。风景园林在读，用空间图纸与数字界面记录公共生活。" />
   <meta property="og:url" content="https://liuzkk1219-ctrl.github.io/" />
   <meta property="og:image" content="https://liuzkk1219-ctrl.github.io/assets/cover-01.jpg" />
   <link rel="icon" type="image/svg+xml" href="./assets/logo-k.svg" />
@@ -17,7 +17,7 @@
   </script>
   <link rel="preconnect" href="https://cdn.tailwindcss.com" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <link rel="stylesheet" href="./styles/hub.css?v=20261230" />
+  <link rel="stylesheet" href="./styles/hub.css?v=20261230b" />
 </head>
 <body class="min-h-[100dvh] flex flex-col">
   <!-- Subtle Archival Paper / Darkroom Grain -->
@@ -98,35 +98,120 @@
     </div>
   </div>
 
-  <!-- Share Card Modal (WeChat Light/Dark PNG Card) -->
-  <div id="shareBackdrop" class="modal-backdrop is-closed fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-label="分享作品集主页">
-    <div class="modal-box w-full max-w-md rounded-[24px] shadow-2xl p-5 sm:p-6 space-y-4 my-auto">
-      <div class="flex items-center justify-between gap-3">
-        <div>
-          <div class="font-mono-num text-[10px] tracking-[0.16em] uppercase ink-muted">SHARE CARD</div>
-          <h3 class="font-serif-display text-base font-bold ink-primary">黑白分享卡片</h3>
+  <!-- Interactive 3D Gatefold Origami Greeting Card Modal -->
+  <div id="shareBackdrop" class="modal-backdrop is-closed fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-label="折纸贺卡分享">
+    <div class="modal-box w-full max-w-[520px] rounded-[24px] shadow-2xl p-5 sm:p-6 space-y-4 my-auto">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <h3 class="font-serif-display text-base font-semibold ink-primary truncate">折纸贺卡</h3>
+          <button id="toggleOrigamiBtn" type="button" class="pressable btn-muted px-2.5 py-1 rounded-full text-[11px] font-medium cursor-pointer">
+            展开
+          </button>
         </div>
-        <div class="flex items-center gap-2">
-          <div class="seg-wrap" role="tablist" aria-label="卡片风格">
-            <button type="button" data-card-theme="light" class="share-theme-btn seg-btn active" role="tab" aria-selected="true">白卡</button>
-            <button type="button" data-card-theme="dark" class="share-theme-btn seg-btn" role="tab" aria-selected="false">黑卡</button>
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="seg-wrap" role="tablist" aria-label="纸张风格">
+            <button type="button" data-card-theme="light" class="share-theme-btn seg-btn active" role="tab" aria-selected="true">白纸</button>
+            <button type="button" data-card-theme="dark" class="share-theme-btn seg-btn" role="tab" aria-selected="false">墨纸</button>
           </div>
           <button id="closeShareBtn" type="button" class="pressable btn-muted w-8 h-8 rounded-full flex items-center justify-center text-xs cursor-pointer" aria-label="关闭">✕</button>
         </div>
       </div>
 
-      <div class="rounded-2xl p-3 flex flex-col items-center justify-center" style="background: var(--surface-muted);">
-        <img id="shareCardImg" alt="K 柳志锟作品集黑白分享卡片" class="w-full max-w-[265px] rounded-xl shadow-[0_14px_34px_-12px_rgba(0,0,0,0.22)] select-auto" />
-        <p id="shareWechatHint" class="hidden mt-2.5 text-xs ink-muted text-center"></p>
+      <!-- 3D Interactive Gatefold Origami Card Stage -->
+      <div class="origami-stage">
+        <div id="origamiCard" class="origami-card paper-light" role="button" tabindex="0" aria-label="轻点展开或合上折纸贺卡">
+          <!-- INTERIOR SPREAD (Design Ethos on Left + WeChat QR on Right) -->
+          <div class="origami-inside">
+            <div class="origami-inside-frame" aria-hidden="true"></div>
+
+            <!-- Left Spread: Sculpted Ethos & Bio -->
+            <div class="relative z-10 p-4 sm:p-6 flex flex-col justify-between">
+              <div class="flex items-center gap-2">
+                <img src="./assets/logo-k.svg" alt="K" class="w-6 h-6 rounded-[6px] opacity-90" />
+                <span class="font-mono-num text-[10px] tracking-[0.14em] opacity-55">2026</span>
+              </div>
+
+              <div class="space-y-2.5 my-2">
+                <div class="font-serif-display text-[14px] sm:text-[16px] font-semibold leading-[1.65] tracking-[0.06em]">
+                  <div>眼里有人</div>
+                  <div>脚下有土地</div>
+                  <div>心中有社会</div>
+                </div>
+                <div class="w-6 h-px opacity-25" style="background: currentColor;"></div>
+                <p class="text-[11px] leading-[1.68] opacity-70">风景园林在读，以场地调研为起点，用空间图纸与数字界面记录公共生活。</p>
+              </div>
+
+              <div class="text-[10px] font-mono-num opacity-55 leading-relaxed">
+                <div>柳志锟 · K</div>
+                <div class="truncate">厦门大学嘉庚学院</div>
+              </div>
+            </div>
+
+            <!-- Right Spread: Real WeChat QR Code -->
+            <div class="relative z-10 p-4 sm:p-6 flex flex-col items-center justify-center text-center gap-2.5">
+              <div class="p-2 rounded-2xl bg-white border border-black/10 shadow-[0_8px_22px_-12px_rgba(0,0,0,0.22)]">
+                <img src="./assets/wechat-qr.png" alt="柳kk 微信二维码" class="w-28 h-28 sm:w-32 sm:h-32 rounded-lg block select-auto" />
+              </div>
+              <div class="space-y-0.5">
+                <div class="text-xs font-semibold tracking-wide">微信 · 柳kk</div>
+                <div class="text-[10px] font-mono-num opacity-55">liuzkk1219-ctrl.github.io</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- LEFT GATEFOLD DOOR (Engraved Name Left Half + K Seal Left Half) -->
+          <div class="origami-door door-left" aria-hidden="true">
+            <div class="door-face door-front">
+              <div class="door-art">
+                <svg class="absolute inset-0 w-full h-full opacity-[0.08] pointer-events-none" viewBox="0 0 400 270" preserveAspectRatio="none">
+                  <line x1="0" y1="0" x2="200" y2="135" stroke="currentColor" stroke-width="0.8"/>
+                  <line x1="0" y1="270" x2="200" y2="135" stroke="currentColor" stroke-width="0.8"/>
+                  <rect x="14" y="14" width="372" height="242" rx="10" fill="none" stroke="currentColor" stroke-width="0.8"/>
+                </svg>
+                <div class="font-mono-num text-[10px] tracking-[0.26em] opacity-45 mb-3">LIU ZHIKUN · 2026</div>
+                <div class="origami-engrave-title font-serif-display text-[32px] sm:text-[38px] font-semibold leading-none">柳志锟</div>
+                <div class="origami-seal mt-5">
+                  <img src="./assets/logo-k.svg" alt="" class="w-6 h-6 rounded-[6px]" />
+                </div>
+              </div>
+            </div>
+            <div class="door-face door-back"></div>
+          </div>
+
+          <!-- RIGHT GATEFOLD DOOR (Engraved Name Right Half + K Seal Right Half) -->
+          <div class="origami-door door-right" aria-hidden="true">
+            <div class="door-face door-front">
+              <div class="door-art">
+                <svg class="absolute inset-0 w-full h-full opacity-[0.08] pointer-events-none" viewBox="0 0 400 270" preserveAspectRatio="none">
+                  <line x1="400" y1="0" x2="200" y2="135" stroke="currentColor" stroke-width="0.8"/>
+                  <line x1="400" y1="270" x2="200" y2="135" stroke="currentColor" stroke-width="0.8"/>
+                  <rect x="14" y="14" width="372" height="242" rx="10" fill="none" stroke="currentColor" stroke-width="0.8"/>
+                </svg>
+                <div class="font-mono-num text-[10px] tracking-[0.26em] opacity-45 mb-3">LIU ZHIKUN · 2026</div>
+                <div class="origami-engrave-title font-serif-display text-[32px] sm:text-[38px] font-semibold leading-none">柳志锟</div>
+                <div class="origami-seal mt-5">
+                  <img src="./assets/logo-k.svg" alt="" class="w-6 h-6 rounded-[6px]" />
+                </div>
+              </div>
+            </div>
+            <div class="door-face door-back"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Optional Generated PNG Preview for WeChat Long-Press Saving -->
+      <div id="sharePngPreviewWrap" class="hidden rounded-2xl p-3 flex-col items-center justify-center" style="background: var(--surface-muted);">
+        <img id="shareCardImg" alt="柳志锟 折纸贺卡" class="w-full max-w-[320px] rounded-xl shadow-[0_14px_34px_-12px_rgba(0,0,0,0.22)] select-auto" />
+        <p id="shareWechatHint" class="hidden mt-2 text-xs ink-muted text-center"></p>
       </div>
 
       <div class="grid grid-cols-2 gap-2">
         <button id="downloadCardBtn" type="button" class="pressable btn-primary col-span-2 py-2.5 px-4 rounded-full text-xs font-semibold cursor-pointer flex items-center justify-center gap-1.5">
-          <span>保存黑白卡片 PNG</span>
+          <span>保存折纸贺卡 PNG</span>
           <span class="opacity-70">↓</span>
         </button>
         <button id="copyWechatTextBtn" type="button" class="pressable btn-muted py-2.5 px-3 rounded-full text-xs font-medium cursor-pointer">
-          复制微信文案
+          复制个人简介
         </button>
         <button id="copyHubUrlBtn" type="button" class="pressable btn-muted py-2.5 px-3 rounded-full text-xs font-medium cursor-pointer">
           复制主页链接
@@ -138,8 +223,8 @@
   <!-- Toast Container -->
   <div id="toastWrap" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[60] pointer-events-none flex flex-col items-center gap-2"></div>
 
-  <script src="./data/projects.config.js?v=20261230"></script>
-  <script src="./js/motion-bits.js?v=20261230"></script>
-  <script src="./js/hub.js?v=20261230"></script>
+  <script src="./data/projects.config.js?v=20261230b"></script>
+  <script src="./js/motion-bits.js?v=20261230b"></script>
+  <script src="./js/hub.js?v=20261230b"></script>
 </body>
 </html>

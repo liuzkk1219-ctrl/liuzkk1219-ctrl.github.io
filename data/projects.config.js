@@ -7,10 +7,13 @@ window.HUB_CONFIG = {
     monogram: "K",
     name: "柳志锟",
     enName: "K · LIU ZHIKUN",
+    wechat: "柳kk",
     school: "厦门大学嘉庚学院 · 风景园林",
     id: "LSA23007",
-    location: "XIAMEN · 厦门",
-    statement: "风景园林在读，用画图与网页记录真实的空间边界。",
+    location: "福建 · 厦门",
+    coords: "24.37°N 118.04°E",
+    ethos: ["眼里有人", "脚下有土地", "心中有社会"],
+    statement: "风景园林在读，以场地调研为起点，用空间图纸与数字界面记录公共生活。",
     keywords: ["画图", "调研", "做网页"]
   },
   projects: [
