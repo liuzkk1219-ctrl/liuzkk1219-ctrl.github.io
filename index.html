@@ -12,20 +12,25 @@
   <meta property="og:image" content="https://liuzkk1219-ctrl.github.io/assets/cover-01.jpg" />
   <link rel="icon" type="image/svg+xml" href="./assets/logo-k.svg" />
   <title>K · 柳志锟作品集</title>
+  <script>
+    (function(){try{var t=localStorage.getItem("k_gallery_theme");if(t==="dark"){document.documentElement.dataset.theme="dark";var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#0b0b0d");}}catch(e){}})();
+  </script>
   <link rel="preconnect" href="https://cdn.tailwindcss.com" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <link rel="stylesheet" href="./styles/hub.css?v=20261227c" />
+  <link rel="stylesheet" href="./styles/hub.css?v=20261230" />
 </head>
 <body class="min-h-[100dvh] flex flex-col">
+  <!-- Subtle Archival Paper / Darkroom Grain -->
+  <div class="arch-grain" aria-hidden="true"></div>
 
-  <!-- Minimal Top Header (Desktop: Logo | 3-Tab Segmented Switch | Search & Share; Mobile: Logo | Search & Share) -->
+  <!-- Minimal Top Header -->
   <header class="sticky top-0 z-40 glass-header">
-    <div class="w-full max-w-[1600px] mx-auto px-5 sm:px-8 lg:px-14 h-16 flex items-center justify-between gap-3">
+    <div class="w-full max-w-[1520px] mx-auto px-5 sm:px-8 lg:px-14 h-16 flex items-center justify-between gap-3">
       <a href="./" class="brand-link pressable flex items-center gap-2.5 shrink-0" aria-label="K · 柳志锟作品集">
         <img src="./assets/logo-k.svg" alt="K Logo" class="app-logo-mark w-9 h-9 rounded-[10px]" />
         <div class="leading-tight hidden sm:block">
-          <div id="hdrName" class="font-display font-bold text-[15px] text-[#111111]">柳志锟</div>
-          <div class="text-[11px] text-[#6e6e73]">作品集</div>
+          <div id="hdrName" class="font-display font-semibold text-[15px] ink-primary">柳志锟</div>
+          <div class="text-[11px] ink-muted">作品集</div>
         </div>
       </a>
 
@@ -39,30 +44,39 @@
 
       <!-- Right Minimal Utilities -->
       <div class="flex items-center gap-2 shrink-0">
-        <button id="openSearchBtn" type="button" data-magnet class="pressable w-9 h-9 rounded-full bg-white/85 border border-black/10 text-[#515154] hover:border-black/25 hover:text-[#111111] flex items-center justify-center cursor-pointer" aria-label="快速搜索 (⌘K)" title="搜索 (⌘K)">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <button id="themeToggleBtn" type="button" data-magnet class="pressable btn-ghost w-9 h-9 rounded-full flex items-center justify-center cursor-pointer" aria-label="切换暗房展墙" title="暗房展墙">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.2 14.4A8.2 8.2 0 1 1 9.6 3.8a6.4 6.4 0 0 0 10.6 10.6Z"/></svg>
         </button>
-        <button id="shareHubBtn" type="button" data-magnet class="pressable px-4 py-2 rounded-full bg-[#111111] text-white text-xs sm:text-[13px] font-medium whitespace-nowrap hover:bg-neutral-800 cursor-pointer">
+        <button id="openSearchBtn" type="button" data-magnet class="pressable btn-ghost w-9 h-9 rounded-full flex items-center justify-center cursor-pointer" aria-label="快速搜索 (⌘K)" title="搜索 (⌘K)">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        </button>
+        <button id="shareHubBtn" type="button" data-magnet class="pressable btn-primary px-4 py-2 rounded-full text-xs sm:text-[13px] font-medium whitespace-nowrap cursor-pointer">
           分享
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Single Independent Full-Viewport Stage (Zero Long Scrolling) -->
-  <main class="flex-1 w-full max-w-[1600px] mx-auto px-5 sm:px-8 lg:px-14 pt-4 pb-24 md:py-0 flex flex-col justify-center">
-    <section id="viewStage" class="w-full md:min-h-[calc(100dvh-112px)] flex flex-col justify-center py-2 md:py-6"></section>
+  <!-- Single Independent Full-Viewport Stage with Architectural Crosshair Registration -->
+  <main class="flex-1 w-full max-w-[1520px] mx-auto px-5 sm:px-8 lg:px-14 pt-3 pb-24 md:py-0 flex flex-col justify-center">
+    <div class="arch-stage-frame w-full md:min-h-[calc(100dvh-112px)] flex flex-col justify-center py-4 md:py-8">
+      <span class="arch-crosshair tl" aria-hidden="true"></span>
+      <span class="arch-crosshair tr" aria-hidden="true"></span>
+      <span class="arch-crosshair bl hidden sm:block" aria-hidden="true"></span>
+      <span class="arch-crosshair br hidden sm:block" aria-hidden="true"></span>
+      <section id="viewStage" class="w-full flex flex-col justify-center"></section>
+    </div>
   </main>
 
   <!-- Desktop Minimal Footer -->
-  <footer class="hidden md:block w-full border-t border-black/[0.06] bg-white/55 backdrop-blur">
-    <div class="w-full max-w-[1600px] mx-auto px-8 lg:px-14 h-11 flex items-center justify-between text-xs text-[#6e6e73]">
+  <footer class="hidden md:block w-full surface-footer">
+    <div class="w-full max-w-[1520px] mx-auto px-8 lg:px-14 h-11 flex items-center justify-between text-xs ink-muted">
       <span id="footerAuthor">K · 柳志锟</span>
       <span class="font-mono-num" data-decrypt>2026</span>
     </div>
   </footer>
 
-  <!-- Mobile Bottom Centered Floating Island Dock (One-Handed Thumb Navigation) -->
+  <!-- Mobile Bottom Centered Floating Island Dock -->
   <nav class="md:hidden fixed bottom-5 inset-x-0 z-40 flex justify-center pointer-events-none px-4" aria-label="移动端主导航">
     <div id="mobileSegWrap" class="mobile-dock seg-wrap has-slider pointer-events-auto" role="tablist">
       <span id="mobileSegSlider" class="seg-slider" aria-hidden="true"></span>
@@ -74,11 +88,11 @@
 
   <!-- Spotlight Quick Search Modal (Cmd+K) -->
   <div id="searchBackdrop" class="modal-backdrop is-closed fixed inset-0 z-50 flex items-start justify-center pt-[14vh] px-4" role="dialog" aria-modal="true" aria-label="快速搜索作品">
-    <div class="modal-box w-full max-w-lg bg-white rounded-3xl border border-black/10 shadow-2xl overflow-hidden">
-      <div class="flex items-center gap-3 px-4 py-3.5 border-b border-black/[0.06]">
-        <svg class="w-4 h-4 text-[#6e6e73] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input id="searchInput" type="text" placeholder="搜索作品或图纸..." class="flex-1 bg-transparent text-sm text-[#111111] placeholder-[#6e6e73] focus:outline-none" />
-        <button id="closeSearchBtn" type="button" class="text-[11px] font-mono-num px-2 py-0.5 rounded bg-[#f2f2f5] text-[#6e6e73] hover:text-[#111111] cursor-pointer">ESC</button>
+    <div class="modal-box w-full max-w-lg rounded-[22px] shadow-2xl overflow-hidden">
+      <div class="flex items-center gap-3 px-4 py-3.5 hairline-b">
+        <svg class="w-4 h-4 ink-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="searchInput" type="text" placeholder="搜索作品或图纸..." class="flex-1 bg-transparent text-sm ink-primary placeholder:opacity-50 focus:outline-none" />
+        <button id="closeSearchBtn" type="button" class="text-[11px] font-mono-num px-2 py-0.5 rounded btn-muted cursor-pointer">ESC</button>
       </div>
       <div id="searchResults" class="max-h-72 overflow-y-auto p-2 space-y-1"></div>
     </div>
@@ -86,35 +100,35 @@
 
   <!-- Share Card Modal (WeChat Light/Dark PNG Card) -->
   <div id="shareBackdrop" class="modal-backdrop is-closed fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-label="分享作品集主页">
-    <div class="modal-box w-full max-w-md bg-white rounded-[28px] border border-black/10 shadow-2xl p-5 sm:p-6 space-y-4 my-auto">
+    <div class="modal-box w-full max-w-md rounded-[24px] shadow-2xl p-5 sm:p-6 space-y-4 my-auto">
       <div class="flex items-center justify-between gap-3">
         <div>
-          <div class="font-mono-num text-[10px] tracking-[0.16em] uppercase text-[#6e6e73]">SHARE CARD</div>
-          <h3 class="font-display text-base font-bold text-[#111111]">黑白分享卡片</h3>
+          <div class="font-mono-num text-[10px] tracking-[0.16em] uppercase ink-muted">SHARE CARD</div>
+          <h3 class="font-serif-display text-base font-bold ink-primary">黑白分享卡片</h3>
         </div>
         <div class="flex items-center gap-2">
           <div class="seg-wrap" role="tablist" aria-label="卡片风格">
             <button type="button" data-card-theme="light" class="share-theme-btn seg-btn active" role="tab" aria-selected="true">白卡</button>
             <button type="button" data-card-theme="dark" class="share-theme-btn seg-btn" role="tab" aria-selected="false">黑卡</button>
           </div>
-          <button id="closeShareBtn" type="button" class="pressable w-8 h-8 rounded-full bg-[#f2f2f5] text-[#111111] flex items-center justify-center text-xs hover:bg-[#e5e5ea] cursor-pointer" aria-label="关闭">✕</button>
+          <button id="closeShareBtn" type="button" class="pressable btn-muted w-8 h-8 rounded-full flex items-center justify-center text-xs cursor-pointer" aria-label="关闭">✕</button>
         </div>
       </div>
 
-      <div class="rounded-2xl bg-[#f2f2f5] p-3 flex flex-col items-center justify-center">
+      <div class="rounded-2xl p-3 flex flex-col items-center justify-center" style="background: var(--surface-muted);">
         <img id="shareCardImg" alt="K 柳志锟作品集黑白分享卡片" class="w-full max-w-[265px] rounded-xl shadow-[0_14px_34px_-12px_rgba(0,0,0,0.22)] select-auto" />
-        <p id="shareWechatHint" class="hidden mt-2.5 text-xs text-[#6e6e73] text-center"></p>
+        <p id="shareWechatHint" class="hidden mt-2.5 text-xs ink-muted text-center"></p>
       </div>
 
       <div class="grid grid-cols-2 gap-2">
-        <button id="downloadCardBtn" type="button" class="pressable col-span-2 py-2.5 px-4 rounded-full bg-[#111111] text-white text-xs font-semibold hover:bg-neutral-800 cursor-pointer flex items-center justify-center gap-1.5">
+        <button id="downloadCardBtn" type="button" class="pressable btn-primary col-span-2 py-2.5 px-4 rounded-full text-xs font-semibold cursor-pointer flex items-center justify-center gap-1.5">
           <span>保存黑白卡片 PNG</span>
           <span class="opacity-70">↓</span>
         </button>
-        <button id="copyWechatTextBtn" type="button" class="pressable py-2.5 px-3 rounded-full bg-[#f2f2f5] text-[#111111] text-xs font-medium hover:bg-[#e5e5ea] cursor-pointer">
+        <button id="copyWechatTextBtn" type="button" class="pressable btn-muted py-2.5 px-3 rounded-full text-xs font-medium cursor-pointer">
           复制微信文案
         </button>
-        <button id="copyHubUrlBtn" type="button" class="pressable py-2.5 px-3 rounded-full bg-[#f2f2f5] text-[#111111] text-xs font-medium hover:bg-[#e5e5ea] cursor-pointer">
+        <button id="copyHubUrlBtn" type="button" class="pressable btn-muted py-2.5 px-3 rounded-full text-xs font-medium cursor-pointer">
           复制主页链接
         </button>
       </div>
@@ -124,8 +138,8 @@
   <!-- Toast Container -->
   <div id="toastWrap" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[60] pointer-events-none flex flex-col items-center gap-2"></div>
 
-  <script src="./data/projects.config.js?v=20261227c"></script>
-  <script src="./js/motion-bits.js?v=20261227c"></script>
-  <script src="./js/hub.js?v=20261227c"></script>
+  <script src="./data/projects.config.js?v=20261230"></script>
+  <script src="./js/motion-bits.js?v=20261230"></script>
+  <script src="./js/hub.js?v=20261230"></script>
 </body>
 </html>

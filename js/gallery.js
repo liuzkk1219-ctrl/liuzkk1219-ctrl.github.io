@@ -26,7 +26,7 @@
     const wrap = document.getElementById("toastWrap");
     if (!wrap) return;
     const el = document.createElement("div");
-    el.className = "pointer-events-auto px-4 py-2 rounded-full bg-[#111111] text-white text-xs shadow-xl reveal";
+    el.className = "pointer-events-auto px-4 py-2 rounded-full btn-primary text-xs shadow-xl reveal";
     el.textContent = msg;
     wrap.appendChild(el);
     setTimeout(() => {
@@ -60,9 +60,9 @@
     document.title = `${project.title} · 设计图纸画廊`;
     const set = (id, v) => { const el = document.getElementById(id); if (el && v != null) el.textContent = v; };
     set("galHeaderTitle", `${project.title} · 图纸画廊`);
-    set("galMetaFolio", `FOLIO ${project.folio || "01"} · ${project.year || ""}`);
-    set("galMetaCount", drawings.length ? `共 ${drawings.length} 张完整图纸` : "图纸整理中");
-    set("galTitle", `${project.title} · 设计图纸画廊`);
+    set("galMetaFolio", `${project.folio || "01"} · ${project.year || ""}`);
+    set("galMetaCount", drawings.length ? `共 ${drawings.length} 张 A1 图纸` : "图纸整理中");
+    set("galTitle", `${project.title}`);
     set("galSubtitle", project.subtitle || "");
     set("galFooterAuthor", [author.name, author.school].filter(Boolean).join(" · "));
 
@@ -72,27 +72,27 @@
     });
   }
 
-  // Render exhibition boards grid
+  // Render pure unobstructed exhibition boards grid
   const grid = document.getElementById("boardsGrid");
   if (grid) {
     if (!drawings.length) {
-      grid.innerHTML = `<div class="md:col-span-2 hub-card p-12 text-center text-sm text-[#86868b]">该项目设计图纸正在整理上传中。</div>`;
+      grid.innerHTML = `<div class="md:col-span-2 p-12 text-center text-sm ink-muted">该项目设计图纸正在整理上传中。</div>`;
     } else {
       grid.innerHTML = drawings.map((d, i) => `
         <article class="board-card flex flex-col gap-3.5 cursor-pointer group" data-board-idx="${i}" tabindex="0" role="button" aria-label="高清查看 ${esc(d.title)}">
           <div class="board-frame shimmer-bg aspect-[1/1.414]">
             <img src="${esc(d.preview)}" alt="${esc(d.title)}" loading="eager" decoding="async" class="w-full h-full object-cover transition-opacity duration-300 opacity-0" onload="this.classList.remove('opacity-0'); this.parentElement.classList.remove('shimmer-bg');" />
-            <div class="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/55 via-black/15 to-transparent flex items-end justify-between gap-2">
-              <span class="px-2.5 py-1 rounded-full bg-white/92 backdrop-blur text-[10px] font-mono-num font-semibold text-[#111111]" data-decrypt>${esc(d.spec || ("图版 " + d.index))}</span>
-              <span class="board-zoom-pill px-3 py-1 rounded-full bg-white/92 backdrop-blur text-[11px] font-semibold text-[#111111] transition">高清查看 ↗</span>
-            </div>
           </div>
-          <div class="px-1">
-            <div class="flex items-center justify-between gap-2">
-              <h2 class="font-display text-base sm:text-lg font-bold text-[#111111] leading-snug">${esc(d.title)}</h2>
-              <span class="font-mono-num text-[11px] text-[#86868b] shrink-0" data-decrypt>${d.width && d.height ? `${d.width}×${d.height}` : "HD"}</span>
+          <div class="px-0.5 space-y-1.5">
+            <div class="flex items-center justify-between gap-2 text-[11px] font-mono-num ink-muted">
+              <span data-decrypt>${esc(d.spec || ("图版 " + d.index))}</span>
+              <div class="flex items-center gap-2 shrink-0">
+                <span data-decrypt>${d.width && d.height ? `${d.width}×${d.height}` : "HD"}</span>
+                <span class="board-arrow ink-primary">↗</span>
+              </div>
             </div>
-            <p class="mt-1 text-xs text-[#6e6e73] leading-relaxed">${esc(d.caption || "")}</p>
+            <h2 class="font-serif-display text-base sm:text-lg font-semibold ink-primary leading-snug">${esc(d.title)}</h2>
+            <p class="text-xs ink-muted leading-relaxed">${esc(d.caption || "")}</p>
           </div>
         </article>
       `).join("");
@@ -100,6 +100,7 @@
   }
 
   if (window.MotionBits) {
+    window.MotionBits.initThemeToggle("themeToggleBtn");
     window.MotionBits.initClickSpark();
     window.MotionBits.hydrate(document);
   }

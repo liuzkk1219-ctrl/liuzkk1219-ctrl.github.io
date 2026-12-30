@@ -168,7 +168,7 @@
         }
         node = node.parentElement;
       }
-      return false;
+      return document.documentElement.dataset.theme === "dark";
     }
 
     function loop(now) {
@@ -225,6 +225,46 @@
     }, { passive: true });
   }
 
+  // ==================== 5. GALLERY LIGHT / DARK WALL THEME ====================
+  const THEME_KEY = "k_gallery_theme";
+
+  function applyTheme(theme) {
+    const isDark = theme === "dark";
+    document.documentElement.dataset.theme = isDark ? "dark" : "light";
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", isDark ? "#0b0b0d" : "#f5f5f7");
+    try { localStorage.setItem(THEME_KEY, isDark ? "dark" : "light"); } catch (_) {}
+  }
+
+  function initThemeToggle(btnId, onChange) {
+    const btn = document.getElementById(btnId || "themeToggleBtn");
+    let saved = "light";
+    try { saved = localStorage.getItem(THEME_KEY) || document.documentElement.dataset.theme || "light"; } catch (_) {}
+    applyTheme(saved);
+
+    function syncBtn() {
+      if (!btn) return;
+      const isDark = document.documentElement.dataset.theme === "dark";
+      btn.setAttribute("aria-pressed", isDark ? "true" : "false");
+      btn.setAttribute("aria-label", isDark ? "切换亮色展墙" : "切换暗房展墙");
+      btn.title = isDark ? "亮色展墙" : "暗房展墙";
+      btn.innerHTML = isDark
+        ? `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>`
+        : `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.2 14.4A8.2 8.2 0 1 1 9.6 3.8a6.4 6.4 0 0 0 10.6 10.6Z"/></svg>`;
+    }
+
+    syncBtn();
+    if (btn && !btn.dataset.themeBound) {
+      btn.dataset.themeBound = "1";
+      btn.addEventListener("click", () => {
+        const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        applyTheme(next);
+        syncBtn();
+        if (typeof onChange === "function") onChange(next);
+      });
+    }
+  }
+
   function hydrate(root) {
     splitText(root);
     decryptText(root);
@@ -237,6 +277,8 @@
     runDecrypt,
     bindMagnet,
     initClickSpark,
+    initThemeToggle,
+    applyTheme,
     hydrate
   };
 })();

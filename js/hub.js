@@ -32,7 +32,7 @@
     const wrap = document.getElementById("toastWrap");
     if (!wrap) return;
     const el = document.createElement("div");
-    el.className = "pointer-events-auto px-4 py-2 rounded-full bg-[#111111] text-white text-xs shadow-xl reveal";
+    el.className = "pointer-events-auto px-4 py-2 rounded-full btn-primary text-xs shadow-xl reveal";
     el.textContent = msg;
     wrap.appendChild(el);
     setTimeout(() => {
@@ -148,7 +148,9 @@
     updateStackPositions(slides);
 
     const counterEl = document.getElementById("stagePlateCounter");
+    const captionEl = document.getElementById("stagePlateCaption");
     const nextCounter = `${String(normalized + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
+    if (captionEl && slides[normalized]) captionEl.textContent = slides[normalized].label;
     if (counterEl) {
       if (window.MotionBits && window.MotionBits.runDecrypt) {
         window.MotionBits.runDecrypt(counterEl, nextCounter);
@@ -290,52 +292,54 @@
     const p = projects[state.activeProjectIdx] || projects[0];
     const slides = getProjectSlides(p);
     const total = slides.length;
+    const activeSlide = slides[state.activeSlideIdx] || slides[0] || { label: "" };
     const drawingCount = (p.drawings || []).length;
     const galleryUrl = `./gallery.html?project=${encodeURIComponent(p.id)}`;
 
     return `
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 xl:gap-14 items-center ${animClass}">
-        <div class="lg:col-span-5 flex flex-col justify-center space-y-5 lg:pr-4">
-          <div class="flex items-center gap-2.5 text-xs font-mono-num text-[#6e6e73]">
-            <span class="px-2.5 py-1 rounded-full bg-white border border-black/[0.08] text-[#111111] font-semibold" data-decrypt data-decrypt-hover>${esc(p.folio || "01")}</span>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 xl:gap-14 items-center ${animClass}">
+        <!-- Editorial Column (Second on Mobile so Artwork Leads Visually, First on Desktop) -->
+        <div class="order-2 lg:order-1 lg:col-span-5 xl:col-span-4 flex flex-col justify-center space-y-5 lg:pr-2">
+          <div class="flex items-center gap-2.5 text-[11px] font-mono-num tracking-[0.08em] ink-muted">
+            <span class="ink-primary font-semibold" data-decrypt data-decrypt-hover>${esc(p.folio || "01")}</span>
+            <span class="opacity-35">·</span>
             <span data-decrypt>${esc(p.year)}</span>
             <span class="opacity-35">/</span>
             <span>${esc(p.location || "")}</span>
           </div>
 
           <div class="space-y-3">
-            <h1 class="font-display text-3xl sm:text-5xl xl:text-[54px] font-bold text-[#111111] leading-[1.12]" data-split>${esc(p.title)}</h1>
-            <p class="text-[15px] sm:text-base text-[#515154] leading-[1.7] max-w-md">${esc(p.subtitle)}</p>
-            ${(p.tags && p.tags.length) ? `
-              <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
-                ${p.tags.map(t => `<span class="px-2.5 py-0.5 rounded-full border border-black/[0.09] bg-white/65 text-[11px] text-[#515154]">${esc(t)}</span>`).join("")}
-              </div>
-            ` : ""}
+            <h1 class="font-serif-display text-[30px] sm:text-[42px] xl:text-[48px] font-semibold ink-primary leading-[1.16]" data-split>${esc(p.title)}</h1>
+            <p class="text-[14px] sm:text-[15px] ink-secondary leading-[1.78] max-w-sm">${esc(p.subtitle)}</p>
           </div>
 
           ${slides.length > 1 ? `
-            <div class="flex flex-wrap items-center gap-2 pt-1" role="tablist" aria-label="切换预览图版">
+            <div class="flex flex-wrap items-center gap-5 pt-1 hairline-b" role="tablist" aria-label="切换预览图版">
               ${slides.map((s, si) => `
-                <button type="button" data-slide-idx="${si}" class="preview-pill pressable ${si === state.activeSlideIdx ? "active" : ""}" role="tab" aria-selected="${si === state.activeSlideIdx ? "true" : "false"}">${esc(s.label)}</button>
+                <button type="button" data-slide-idx="${si}" class="plate-tab ${si === state.activeSlideIdx ? "active" : ""}" role="tab" aria-selected="${si === state.activeSlideIdx ? "true" : "false"}">
+                  <span class="font-mono-num text-[10px] opacity-55">0${si + 1}</span>
+                  <span>${esc(s.label)}</span>
+                </button>
               `).join("")}
             </div>
           ` : ""}
 
           <div class="pt-1 flex flex-wrap items-center gap-3">
             ${drawingCount > 0 ? `
-              <a href="${galleryUrl}" data-magnet class="pressable inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#111111] text-white text-sm font-medium hover:bg-neutral-800 shadow-[0_10px_24px_-10px_rgba(0,0,0,0.45)]">
+              <a href="${galleryUrl}" data-magnet class="pressable btn-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-[13px] font-medium">
                 <span>设计图纸画廊</span>
                 <span class="font-mono-num text-xs opacity-65">${drawingCount}</span>
               </a>
             ` : ""}
-            <a href="${esc(p.url)}" data-magnet class="pressable inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white border border-black/12 text-[#111111] text-sm font-medium hover:border-black/30">
+            <a href="${esc(p.url)}" data-magnet class="pressable btn-ghost inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-[13px] font-medium">
               <span>专题网站</span>
               <span>↗</span>
             </a>
           </div>
         </div>
 
-        <div class="lg:col-span-7">
+        <!-- Artwork-First Pure Plate Stack (Zero Overlaid Badges) -->
+        <div class="order-1 lg:order-2 lg:col-span-7 xl:col-span-8">
           <div class="plate-stack-wrap">
             <div id="plateStack" class="plate-stack" aria-label="${esc(p.title)} 图版牌堆">
               ${slides.map((s, si) => {
@@ -344,17 +348,16 @@
                 return `
                   <a href="${esc(s.href)}" class="plate-card block" data-plate-idx="${si}" data-stack-pos="${pos}" aria-label="${esc(p.title)} - ${esc(s.label)}">
                     <img src="${esc(s.src)}" alt="${esc(p.title)} - ${esc(s.label)}" class="stage-img ${s.isAerial ? "is-aerial" : "object-top"}" />
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/36 via-transparent to-transparent pointer-events-none"></div>
-                    <div class="absolute inset-x-4 sm:inset-x-5 bottom-4 flex items-center justify-between gap-3 pointer-events-none">
-                      <span class="px-3 py-1 rounded-full bg-white/92 backdrop-blur text-xs font-medium text-[#111111]">${esc(s.label)}</span>
-                      <span class="px-2.5 py-1 rounded-full bg-black/50 backdrop-blur text-[11px] font-mono-num text-white/90">${String(si + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}</span>
-                    </div>
                   </a>
                 `;
               }).join("")}
               <div id="stageLoupe" aria-hidden="true"></div>
             </div>
-            <div class="sr-only" id="stagePlateCounter">${String(state.activeSlideIdx + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}</div>
+          </div>
+
+          <div class="mt-2.5 pr-4 flex items-center justify-between text-[11px] font-mono-num ink-muted">
+            <span id="stagePlateCaption" class="tracking-[0.04em]">${esc(activeSlide.label)}</span>
+            <span id="stagePlateCounter" data-decrypt>${String(state.activeSlideIdx + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}</span>
           </div>
         </div>
       </div>
@@ -373,38 +376,38 @@
             <div class="dossier-row ${isOpen ? "is-open" : ""}" data-dossier-id="${esc(p.id)}">
               <button type="button" data-dossier-toggle="${esc(p.id)}" class="w-full p-5 sm:px-7 sm:py-6 flex items-center justify-between gap-4 text-left cursor-pointer">
                 <div class="flex items-baseline sm:items-center gap-4 sm:gap-6 min-w-0">
-                  <span class="font-mono-num text-sm font-semibold text-[#6e6e73] shrink-0" data-decrypt>${esc(p.folio || String(idx + 1).padStart(2, "0"))}</span>
+                  <span class="font-mono-num text-sm font-semibold ink-muted shrink-0" data-decrypt>${esc(p.folio || String(idx + 1).padStart(2, "0"))}</span>
                   <div class="min-w-0">
-                    <div class="flex flex-wrap items-center gap-2.5">
-                      <h2 class="font-display text-lg sm:text-2xl font-bold text-[#111111]" data-split>${esc(p.title)}</h2>
-                      <span class="font-mono-num text-xs text-[#6e6e73]" data-decrypt>${esc(p.year)}</span>
+                    <div class="flex flex-wrap items-baseline gap-2.5">
+                      <h2 class="font-serif-display text-lg sm:text-2xl font-semibold ink-primary" data-split>${esc(p.title)}</h2>
+                      <span class="font-mono-num text-xs ink-muted" data-decrypt>${esc(p.year)}</span>
                     </div>
-                    <p class="text-xs sm:text-sm text-[#6e6e73] mt-0.5 truncate">${esc(p.subtitle)}</p>
+                    <p class="text-xs sm:text-sm ink-muted mt-1 truncate">${esc(p.subtitle)}</p>
                   </div>
                 </div>
-                <span class="dossier-plus w-8 h-8 rounded-full bg-[#f2f2f5] text-[#111111] flex items-center justify-center text-base font-light shrink-0">+</span>
+                <span class="dossier-plus w-8 h-8 rounded-full flex items-center justify-center text-base font-light shrink-0">+</span>
               </button>
 
               <div class="dossier-drawer">
                 <div class="dossier-drawer-inner">
-                  <div class="px-5 sm:px-7 pb-6 pt-1 border-t border-black/[0.06] grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
-                    <a href="${galleryUrl}" class="sm:col-span-5 block rounded-2xl overflow-hidden bg-[#ececef] aspect-[16/10] group">
+                  <div class="px-5 sm:px-7 pb-6 pt-4 hairline-t grid grid-cols-1 sm:grid-cols-12 gap-5 items-center">
+                    <a href="${galleryUrl}" class="sm:col-span-5 block rounded-[14px] overflow-hidden aspect-[16/10] group" style="background: var(--surface-muted);">
                       <img src="${esc(p.cover)}" alt="${esc(p.title)}" class="w-full h-full object-cover grayscale contrast-105 group-hover:scale-105 transition duration-500" />
                     </a>
                     <div class="sm:col-span-7 flex flex-col justify-between gap-4">
-                      <div class="space-y-2">
-                        <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono-num text-[#6e6e73]">
+                      <div class="space-y-2.5">
+                        <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono-num ink-muted">
                           <span>${esc(p.location || "")}</span>
                           <span>·</span>
                           <span>${drawingCount} 张 A1 图纸</span>
                         </div>
-                        <div class="flex flex-wrap gap-1.5">
-                          ${(p.tags || []).map(t => `<span class="px-2.5 py-0.5 rounded-full bg-[#f2f2f5] text-[#424245] text-[11px]">${esc(t)}</span>`).join("")}
+                        <div class="flex flex-wrap items-center gap-3 text-[11px] ink-secondary">
+                          ${(p.tags || []).map((t, ti) => `${ti > 0 ? '<span class="opacity-30">/</span>' : ""}<span>${esc(t)}</span>`).join("")}
                         </div>
                       </div>
                       <div class="flex flex-wrap items-center gap-2.5">
-                        ${drawingCount > 0 ? `<a href="${galleryUrl}" data-magnet class="pressable px-4 py-2 rounded-full bg-[#111111] text-white text-xs font-medium hover:bg-neutral-800">设计图纸画廊 (${drawingCount})</a>` : ""}
-                        <a href="${esc(p.url)}" data-magnet class="pressable px-4 py-2 rounded-full bg-[#f2f2f5] text-[#111111] text-xs font-medium hover:bg-[#e5e5ea]">专题网站 ↗</a>
+                        ${drawingCount > 0 ? `<a href="${galleryUrl}" data-magnet class="pressable btn-primary px-4 py-2 rounded-full text-xs font-medium">设计图纸画廊 (${drawingCount})</a>` : ""}
+                        <a href="${esc(p.url)}" data-magnet class="pressable btn-muted px-4 py-2 rounded-full text-xs font-medium">专题网站 ↗</a>
                       </div>
                     </div>
                   </div>
@@ -440,22 +443,22 @@
                     </svg>
                   </div>
                   <div class="text-right font-mono-num leading-snug">
-                    <div class="text-[11px] tracking-[0.2em] text-white/75" data-decrypt>2026</div>
+                    <div class="text-[11px] tracking-[0.2em] text-white/78" data-decrypt>2026</div>
                     <div class="text-[10px] tracking-[0.16em] text-white/38 mt-0.5" data-decrypt data-decrypt-hover>${esc(author.id || "LSA23007")}</div>
                   </div>
                 </div>
 
                 <div class="relative z-10 space-y-2.5 my-3">
                   <div class="flex items-baseline gap-2.5">
-                    <h1 class="font-display text-[28px] sm:text-[34px] font-bold tracking-[-0.02em] text-white leading-none" data-split>${esc(author.name || "柳志锟")}</h1>
+                    <h1 class="font-serif-display text-[30px] sm:text-[36px] font-semibold text-white leading-none" data-split>${esc(author.name || "柳志锟")}</h1>
                     <span class="font-mono-num text-sm tracking-[0.14em] text-white/38">/ K</span>
                   </div>
-                  <p class="text-[13px] sm:text-[14px] text-white/74 leading-[1.75] max-w-[330px]">${esc(author.statement || "风景园林在读，用画图与网页记录真实的空间边界。")}</p>
+                  <p class="text-[13px] sm:text-[14px] text-white/74 leading-[1.78] max-w-[330px]">${esc(author.statement || "风景园林在读，用画图与网页记录真实的空间边界。")}</p>
                 </div>
 
                 <div class="relative z-10 flex items-center justify-between gap-2 pt-3 border-t border-white/[0.1]">
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    ${keywords.map(k => `<span class="px-2.5 py-0.5 rounded-full border border-white/15 bg-white/[0.04] text-[11px] tracking-[0.04em] text-white/82">${esc(k)}</span>`).join("")}
+                  <div class="flex items-center gap-2.5 text-[11px] tracking-[0.06em] text-white/75">
+                    ${keywords.map((k, ki) => `${ki > 0 ? '<span class="opacity-30">·</span>' : ""}<span>${esc(k)}</span>`).join("")}
                   </div>
                   <span class="w-7 h-7 rounded-full border border-white/15 flex items-center justify-center text-[11px] text-white/55 font-mono-num shrink-0" aria-hidden="true">⇄</span>
                 </div>
@@ -651,19 +654,19 @@
 
     function render() {
       if (!items.length) {
-        resultsEl.innerHTML = `<div class="py-8 text-center text-xs text-[#6e6e73]">没有找到匹配内容</div>`;
+        resultsEl.innerHTML = `<div class="py-8 text-center text-xs ink-muted">没有找到匹配内容</div>`;
         return;
       }
       resultsEl.innerHTML = items.map((it, i) => `
         <a href="${esc(it.url)}" class="block px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-3 transition ${
-          i === activeIdx ? "bg-[#111111] text-white" : "hover:bg-[#f5f5f7] text-[#111111]"
+          i === activeIdx ? "btn-primary" : "ink-primary hover:opacity-80"
         }">
           <div class="min-w-0">
             <div class="text-sm font-semibold truncate">${esc(it.title)}</div>
-            <div class="text-xs truncate ${i === activeIdx ? "text-white/65" : "text-[#6e6e73]"}">${esc(it.sub)}</div>
+            <div class="text-xs truncate ${i === activeIdx ? "opacity-70" : "ink-muted"}">${esc(it.sub)}</div>
           </div>
           <span class="shrink-0 text-[11px] font-mono-num px-2.5 py-0.5 rounded-full ${
-            i === activeIdx ? "bg-white/15 text-white" : "bg-[#f2f2f5] text-[#515154]"
+            i === activeIdx ? "bg-current/15" : "btn-muted"
           }">${esc(it.badge)}</span>
         </a>
       `).join("");
@@ -915,6 +918,7 @@
     initShareCardSheet();
     initEvents();
     if (window.MotionBits) {
+      window.MotionBits.initThemeToggle("themeToggleBtn");
       window.MotionBits.initClickSpark();
       window.MotionBits.hydrate(document);
     }

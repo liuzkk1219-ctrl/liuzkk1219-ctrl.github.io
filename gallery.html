@@ -7,32 +7,39 @@
   <meta name="description" content="设计图纸画廊 · 支持渐进式高清加载、无级缩放与细节漫游" />
   <link rel="icon" type="image/svg+xml" href="./assets/logo-k.svg" />
   <title>设计图纸画廊 · K 作品集</title>
+  <script>
+    (function(){try{var t=localStorage.getItem("k_gallery_theme");if(t==="dark"){document.documentElement.dataset.theme="dark";var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#0b0b0d");}}catch(e){}})();
+  </script>
   <link rel="preconnect" href="https://cdn.tailwindcss.com" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <link rel="stylesheet" href="./styles/hub.css?v=20261227c" />
+  <link rel="stylesheet" href="./styles/hub.css?v=20261230" />
   <style>
     .board-frame {
       position: relative;
-      background: #ececef;
-      border-radius: 22px;
+      background: var(--surface-muted);
+      border-radius: 18px;
       overflow: hidden;
-      border: 1px solid rgba(0, 0, 0, 0.08);
-      box-shadow: 0 12px 32px -16px rgba(0, 0, 0, 0.14);
-      transition: transform 0.34s var(--ease-apple), box-shadow 0.34s var(--ease-apple), border-color 0.24s ease;
+      border: 1px solid var(--hairline);
+      box-shadow: var(--shadow-plate);
+      transition: transform 0.36s var(--ease-apple), box-shadow 0.36s var(--ease-apple), border-color 0.24s ease;
     }
     @media (hover: hover) and (pointer: fine) {
       .board-card:hover .board-frame {
         transform: translateY(-4px);
-        border-color: rgba(17, 17, 17, 0.22);
-        box-shadow: 0 26px 52px -22px rgba(0, 0, 0, 0.22);
+        border-color: var(--hairline-strong);
+        box-shadow: var(--shadow-plate-drag);
       }
-      .board-card:hover .board-zoom-pill {
-        background: #111111;
-        color: #ffffff;
+      .board-card:hover .board-arrow {
+        transform: translate(2px, -2px);
+        opacity: 1;
       }
     }
+    .board-arrow {
+      opacity: 0.48;
+      transition: transform 0.26s var(--ease-apple), opacity 0.24s ease;
+    }
     .shimmer-bg {
-      background: linear-gradient(110deg, #ececef 25%, #f5f5f7 50%, #ececef 75%);
+      background: linear-gradient(110deg, var(--surface-muted) 25%, var(--surface) 50%, var(--surface-muted) 75%);
       background-size: 200% 100%;
       animation: shimmerMove 1.4s ease-in-out infinite;
     }
@@ -48,9 +55,9 @@
       z-index: 70;
       display: flex;
       flex-direction: column;
-      background: #111111;
+      background: #0b0b0d;
       color: #f5f5f7;
-      transition: opacity 0.26s var(--ease-apple);
+      transition: opacity 0.26s var(--ease-apple), background-color 0.26s ease;
     }
     #dzLightbox.wall-light {
       background: #ececef;
@@ -138,24 +145,28 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
+  <div class="arch-grain" aria-hidden="true"></div>
 
   <!-- Full-Width Sticky Translucent Header -->
   <header class="sticky top-0 z-40 glass-header">
-    <div class="w-full max-w-[1600px] mx-auto px-5 sm:px-8 lg:px-14 h-16 flex items-center justify-between gap-3">
+    <div class="w-full max-w-[1520px] mx-auto px-5 sm:px-8 lg:px-14 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
         <a href="./" class="brand-link pressable inline-flex items-center gap-2 shrink-0" aria-label="返回作品集">
           <img src="./assets/logo-k.svg" alt="K Logo" class="app-logo-mark w-8 h-8 rounded-[9px]" />
-          <span class="text-xs font-medium text-[#515154] hover:text-[#111111]">← 返回</span>
+          <span class="text-xs font-medium ink-secondary hover:opacity-100">← 返回</span>
         </a>
-        <span class="text-black/15 hidden sm:inline">/</span>
-        <span id="galHeaderTitle" class="font-display font-semibold text-sm text-[#111111] truncate">设计图纸画廊</span>
+        <span class="ink-muted opacity-35 hidden sm:inline">/</span>
+        <span id="galHeaderTitle" class="font-display font-medium text-sm ink-primary truncate">设计图纸画廊</span>
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <button id="shareGalleryBtn" type="button" data-magnet class="pressable px-3.5 py-2 rounded-full bg-white/85 border border-black/10 text-xs text-[#515154] hover:text-[#111111] hover:border-black/25 cursor-pointer">
+        <button id="themeToggleBtn" type="button" data-magnet class="pressable btn-ghost w-9 h-9 rounded-full flex items-center justify-center cursor-pointer" aria-label="切换暗房展墙" title="暗房展墙">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.2 14.4A8.2 8.2 0 1 1 9.6 3.8a6.4 6.4 0 0 0 10.6 10.6Z"/></svg>
+        </button>
+        <button id="shareGalleryBtn" type="button" data-magnet class="pressable btn-ghost px-3.5 py-2 rounded-full text-xs cursor-pointer">
           复制链接
         </button>
-        <a id="galSiteLink" href="./" data-magnet class="pressable hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#111111] text-white text-xs font-medium hover:bg-neutral-800">
+        <a id="galSiteLink" href="./" data-magnet class="pressable btn-primary hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium">
           <span>专题网站</span>
           <span>↗</span>
         </a>
@@ -163,32 +174,37 @@
     </div>
   </header>
 
-  <main class="flex-1 w-full max-w-[1600px] mx-auto px-5 sm:px-8 lg:px-14 py-7 sm:py-10 space-y-8">
-    <!-- Minimal Widescreen Title Row (Zero Text Clutter) -->
-    <section class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 reveal">
-      <div class="space-y-2">
-        <div class="flex items-center gap-2.5 text-xs font-mono-num text-[#6e6e73]">
-          <span id="galMetaFolio" data-decrypt>01 · 2026</span>
-          <span class="opacity-35">/</span>
-          <span id="galMetaCount" data-decrypt>共 2 张 A1 图纸</span>
-        </div>
-        <h1 id="galTitle" class="font-display text-2xl sm:text-4xl font-bold text-[#111111]" data-split></h1>
-        <p id="galSubtitle" class="text-sm text-[#515154]"></p>
-      </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <a id="galSiteLinkMobile" href="./" class="pressable sm:hidden inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#111111] text-white text-xs font-medium">
-          <span>专题网站 ↗</span>
-        </a>
-      </div>
-    </section>
+  <main class="flex-1 w-full max-w-[1520px] mx-auto px-5 sm:px-8 lg:px-14 py-7 sm:py-10">
+    <div class="arch-stage-frame py-5 sm:py-6 space-y-8">
+      <span class="arch-crosshair tl" aria-hidden="true"></span>
+      <span class="arch-crosshair tr" aria-hidden="true"></span>
 
-    <!-- Widescreen Exhibition Boards Grid -->
-    <section id="boardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 reveal reveal-d1"></section>
+      <!-- Minimal Widescreen Title Row -->
+      <section class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 reveal pb-6 hairline-b">
+        <div class="space-y-2">
+          <div class="flex items-center gap-2.5 text-[11px] font-mono-num tracking-[0.08em] ink-muted">
+            <span id="galMetaFolio" class="ink-primary font-semibold" data-decrypt>01 · 2026</span>
+            <span class="opacity-35">/</span>
+            <span id="galMetaCount" data-decrypt>共 2 张 A1 图纸</span>
+          </div>
+          <h1 id="galTitle" class="font-serif-display text-2xl sm:text-4xl font-semibold ink-primary leading-tight" data-split></h1>
+          <p id="galSubtitle" class="text-sm ink-secondary"></p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="galSiteLinkMobile" href="./" class="pressable btn-primary sm:hidden inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium">
+            <span>专题网站 ↗</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Widescreen Unobstructed Exhibition Boards Grid -->
+      <section id="boardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-7 lg:gap-10 reveal"></section>
+    </div>
   </main>
 
   <!-- Minimal Footer -->
-  <footer class="w-full border-t border-black/[0.06] bg-white/55 backdrop-blur mt-10">
-    <div class="w-full max-w-[1600px] mx-auto px-5 sm:px-8 lg:px-14 h-12 flex items-center justify-between text-xs text-[#6e6e73]">
+  <footer class="w-full surface-footer mt-8">
+    <div class="w-full max-w-[1520px] mx-auto px-5 sm:px-8 lg:px-14 h-12 flex items-center justify-between text-xs ink-muted">
       <span id="galFooterAuthor">K · 柳志锟</span>
       <span class="font-mono-num" data-decrypt>A1 DRAWING GALLERY</span>
     </div>
@@ -247,8 +263,8 @@
   <!-- Toast Container -->
   <div id="toastWrap" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[80] pointer-events-none flex flex-col items-center gap-2"></div>
 
-  <script src="./data/projects.config.js?v=20261227c"></script>
-  <script src="./js/motion-bits.js?v=20261227c"></script>
-  <script src="./js/gallery.js?v=20261227c"></script>
+  <script src="./data/projects.config.js?v=20261230"></script>
+  <script src="./js/motion-bits.js?v=20261230"></script>
+  <script src="./js/gallery.js?v=20261230"></script>
 </body>
 </html>
