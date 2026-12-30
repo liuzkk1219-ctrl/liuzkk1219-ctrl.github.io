@@ -91,7 +91,7 @@
                 <span class="board-arrow ink-primary">↗</span>
               </div>
             </div>
-            <h2 class="font-serif-display text-base sm:text-lg font-semibold ink-primary leading-snug">${esc(d.title)}</h2>
+            <h2 class="font-display text-base sm:text-lg font-semibold ink-primary leading-snug">${esc(d.title)}</h2>
             <p class="text-xs ink-muted leading-relaxed">${esc(d.caption || "")}</p>
           </div>
         </article>

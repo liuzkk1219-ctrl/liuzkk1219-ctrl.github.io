@@ -309,8 +309,8 @@
           </div>
 
           <div class="space-y-3">
-            <h1 class="font-serif-display text-[30px] sm:text-[42px] xl:text-[48px] font-semibold ink-primary leading-[1.16]" data-split>${esc(p.title)}</h1>
-            <p class="text-[14px] sm:text-[15px] ink-secondary leading-[1.78] max-w-sm">${esc(p.subtitle)}</p>
+            <h1 class="font-display text-[32px] sm:text-[44px] xl:text-[52px] font-bold ink-primary leading-[1.12]" data-split>${esc(p.title)}</h1>
+            <p class="text-[14px] sm:text-[15px] ink-secondary leading-[1.72] max-w-sm">${esc(p.subtitle)}</p>
           </div>
 
           ${slides.length > 1 ? `
@@ -364,7 +364,7 @@
     `;
   }
 
-  // ==================== VIEW 2: PHYSICAL ARCHIVE DOSSIER DRAWER ====================
+  // ==================== VIEW 2: MINIMAL ARCHIVE DOSSIER ====================
   function renderIndexView(animClass) {
     return `
       <div class="w-full max-w-4xl mx-auto space-y-3.5 ${animClass}">
@@ -379,7 +379,7 @@
                   <span class="font-mono-num text-sm font-semibold ink-muted shrink-0" data-decrypt>${esc(p.folio || String(idx + 1).padStart(2, "0"))}</span>
                   <div class="min-w-0">
                     <div class="flex flex-wrap items-baseline gap-2.5">
-                      <h2 class="font-serif-display text-lg sm:text-2xl font-semibold ink-primary" data-split>${esc(p.title)}</h2>
+                      <h2 class="font-display text-lg sm:text-2xl font-semibold ink-primary" data-split>${esc(p.title)}</h2>
                       <span class="font-mono-num text-xs ink-muted" data-decrypt>${esc(p.year)}</span>
                     </div>
                     <p class="text-xs sm:text-sm ink-muted mt-1 truncate">${esc(p.subtitle)}</p>
@@ -420,29 +420,20 @@
     `;
   }
 
-  // ==================== VIEW 3: SCULPTURAL DEBROSSED MONOCHROME CARD ====================
+  // ==================== VIEW 3: APPLE CARD TITANIUM PERSONAL CARD ====================
   function renderMeView(animClass) {
-    const keywords = Array.isArray(author.keywords) ? author.keywords : ["画图", "调研", "做网页"];
     const ethos = Array.isArray(author.ethos) ? author.ethos : ["眼里有人", "脚下有土地", "心中有社会"];
-    const schoolParts = String(author.school || "厦门大学嘉庚学院 · 风景园林").split("·").map(s => s.trim()).filter(Boolean);
     const wechatName = author.wechat || "柳kk";
     return `
       <div class="w-full flex flex-col items-center justify-center ${animClass}">
         <div class="id-card-scene">
           <div id="idCardTilt" class="id-card-tilt">
             <div id="idCardFlipper" class="id-card-flipper ${state.cardFlipped ? "is-flipped" : ""}" role="button" tabindex="0" aria-label="翻转名片">
-              <!-- FRONT FACE (Sculptural Obsidian Architectural Stock) -->
+              <!-- FRONT FACE (Space Black Titanium — Pure Apple Minimalism) -->
               <div class="id-card-face id-card-front">
-                <div class="id-card-frame" aria-hidden="true"></div>
                 <div class="id-card-glare" aria-hidden="true"></div>
-                <!-- Large Cropped 7px Origami K Blind-Debossed Relief Watermark -->
-                <svg class="id-card-watermark" viewBox="0 0 84 84" fill="none" aria-hidden="true">
-                  <path d="M18 10V74" stroke="#ffffff" stroke-width="7" stroke-linecap="square"/>
-                  <path d="M62 12L26 42L62 72" stroke="#ffffff" stroke-width="7" stroke-linecap="square" stroke-linejoin="miter"/>
-                  <path d="M26 42L62 12" stroke="rgba(255,255,255,0.45)" stroke-width="1" stroke-dasharray="3 3"/>
-                </svg>
 
-                <div class="relative z-10 flex items-start justify-between gap-3">
+                <div class="relative z-10 flex items-center justify-between gap-3">
                   <div id="cardKXray" class="k-xray-box" aria-label="K 标志">
                     <img src="./assets/logo-k.svg" alt="K Logo" class="w-full h-full object-cover" />
                     <svg class="k-xray-overlay" viewBox="0 0 84 84" fill="none">
@@ -450,65 +441,49 @@
                       <path d="M28 42L64 6M28 42L64 78" stroke="#ffffff" stroke-width="1.1" stroke-dasharray="3 2"/>
                     </svg>
                   </div>
-
-                  <div class="flex items-start gap-3">
-                    <div class="text-right font-mono-num leading-snug">
-                      <div class="text-[11px] tracking-[0.2em] text-white/78" data-decrypt>2026</div>
-                      <div class="text-[10px] tracking-[0.16em] text-white/38 mt-0.5" data-decrypt data-decrypt-hover>${esc(author.id || "LSA23007")}</div>
-                    </div>
-                    <div class="id-card-vertical font-serif-display text-[10px] text-white/38 border-l border-white/12 pl-2 py-0.5 hidden sm:block">风景园林</div>
-                  </div>
+                  <span class="font-mono-num text-[11px] tracking-[0.16em] text-white/40" data-decrypt>2026</span>
                 </div>
 
-                <div class="relative z-10 space-y-3 my-3">
+                <div class="relative z-10 space-y-2.5 my-2">
                   <div class="flex items-baseline gap-2.5">
-                    <h1 class="font-serif-display deboss-on-dark text-[30px] sm:text-[36px] font-semibold text-white leading-none" data-split>${esc(author.name || "柳志锟")}</h1>
-                    <span class="font-mono-num text-xs sm:text-sm tracking-[0.14em] text-white/38">/ K</span>
+                    <h1 class="font-display text-[28px] sm:text-[32px] font-semibold text-white leading-none" data-split>${esc(author.name || "柳志锟")}</h1>
+                    <span class="font-mono-num text-xs tracking-[0.12em] text-white/35">K</span>
                   </div>
-
-                  <div class="flex flex-wrap items-center gap-2 text-[12px] sm:text-[13px] font-serif-display tracking-[0.08em] text-white/92 pl-2.5 border-l border-white/25">
-                    ${ethos.map((e, ei) => `${ei > 0 ? '<span class="opacity-35 font-sans">·</span>' : ""}<span>${esc(e)}</span>`).join("")}
+                  <div class="text-[13px] sm:text-[14px] font-medium tracking-[0.02em] text-white/90">
+                    ${esc(ethos.join(" · "))}
                   </div>
-
-                  <p class="text-[12.5px] sm:text-[13.5px] text-white/64 leading-[1.76] max-w-[350px]">${esc(author.statement || "风景园林在读，以场地调研为起点，用空间图纸与数字界面记录公共生活。")}</p>
+                  <p class="text-[12.5px] sm:text-[13px] text-white/50 leading-[1.68] max-w-[330px]">${esc(author.statement || "风景园林在读，以场地调研为起点，用空间图纸与数字界面记录公共生活。")}</p>
                 </div>
 
-                <div class="relative z-10 flex items-center justify-between gap-2 pt-3 border-t border-white/[0.1]">
-                  <div class="flex items-center gap-2.5 text-[11px] tracking-[0.06em] text-white/70">
-                    ${keywords.map((k, ki) => `${ki > 0 ? '<span class="opacity-30">·</span>' : ""}<span>${esc(k)}</span>`).join("")}
-                  </div>
-                  <span class="w-7 h-7 rounded-full border border-white/15 flex items-center justify-center text-[11px] text-white/55 font-mono-num shrink-0" aria-hidden="true">⇄</span>
+                <div class="relative z-10 flex items-center justify-between gap-2 pt-3 border-t border-white/[0.08]">
+                  <span class="text-[11px] text-white/45 truncate">${esc(author.school || "厦门大学嘉庚学院 · 风景园林")}</span>
+                  <span class="text-[11px] text-white/40 font-mono-num shrink-0" aria-hidden="true">⇄</span>
                 </div>
               </div>
 
-              <!-- BACK FACE (Warm Archival Cotton Stock + Real WeChat QR) -->
+              <!-- BACK FACE (Ceramic White Titanium + Centered Clean WeChat QR) -->
               <div class="id-card-face id-card-back">
-                <div class="id-card-frame" aria-hidden="true"></div>
                 <div class="id-card-glare" aria-hidden="true"></div>
 
                 <div class="relative z-10 flex items-center justify-between gap-2">
-                  <span class="font-mono-num text-[11px] tracking-[0.16em] font-semibold text-[#111111]" data-decrypt>${esc(author.enName || "K · LIU ZHIKUN")}</span>
-                  <div class="flex items-center gap-2 font-mono-num text-[10px] tracking-[0.12em] text-[#86868b]">
-                    <span data-decrypt data-decrypt-hover>${esc(author.coords || "24.37°N 118.04°E")}</span>
-                    <span class="w-6 h-6 rounded-full border border-black/12 flex items-center justify-center text-[#515154]" aria-hidden="true">⇄</span>
-                  </div>
+                  <span class="font-mono-num text-[11px] tracking-[0.14em] text-[#86868b]" data-decrypt>${esc(author.enName || "K · LIU ZHIKUN")}</span>
+                  <span class="text-[11px] text-[#86868b] font-mono-num shrink-0" aria-hidden="true">⇄</span>
                 </div>
 
-                <div class="relative z-10 flex items-center gap-4 sm:gap-5 my-3">
-                  <div class="p-1.5 rounded-2xl bg-white border border-black/10 shadow-[0_6px_18px_-10px_rgba(0,0,0,0.22)] shrink-0">
-                    <img src="./assets/wechat-qr.png" alt="柳kk 微信二维码" class="w-24 h-24 sm:w-28 sm:h-28 rounded-lg block select-auto" />
+                <div class="relative z-10 flex items-center justify-center gap-5 my-2">
+                  <div class="p-1.5 rounded-2xl bg-white border border-black/[0.07] shadow-[0_8px_22px_-12px_rgba(0,0,0,0.18)] shrink-0">
+                    <img src="./assets/wechat-qr.png" alt="柳kk 微信二维码" class="w-28 h-28 rounded-xl block select-auto" />
                   </div>
-                  <div class="w-px h-20 bg-black/[0.08] shrink-0" aria-hidden="true"></div>
-                  <div class="space-y-1.5 min-w-0">
-                    <div class="font-serif-display text-[15px] sm:text-[16px] font-semibold text-[#111111] truncate">微信 · ${esc(wechatName)}</div>
-                    <div class="text-xs text-[#48484c] truncate">${esc(schoolParts[0] || "厦门大学嘉庚学院")}${schoolParts[1] ? ` · ${esc(schoolParts[1])}` : ""}</div>
+                  <div class="space-y-1 min-w-0">
+                    <div class="font-display text-[15px] font-semibold text-[#1d1d1f] truncate">微信 · ${esc(wechatName)}</div>
+                    <div class="text-xs text-[#515154] truncate">${esc(author.location || "福建 · 厦门")}</div>
                     <div class="text-[11px] font-mono-num text-[#86868b] truncate pt-0.5">liuzkk1219-ctrl.github.io</div>
                   </div>
                 </div>
 
-                <div class="relative z-10 flex items-center gap-2 pt-3 border-t border-black/[0.08]">
-                  <button id="cardCopyBioBtn" type="button" data-magnet class="pressable flex-1 py-2 px-3 rounded-full bg-[#111111] text-white text-xs font-medium hover:bg-neutral-800 cursor-pointer">复制简介</button>
-                  <button id="cardOpenShareBtn" type="button" data-magnet class="pressable py-2 px-4 rounded-full bg-white border border-black/12 text-[#111111] text-xs font-medium hover:border-black/30 cursor-pointer">折纸贺卡</button>
+                <div class="relative z-10 flex items-center gap-2 pt-3 border-t border-black/[0.06]">
+                  <button id="cardCopyBioBtn" type="button" data-magnet class="pressable flex-1 py-2 px-3 rounded-full bg-[#1d1d1f] text-white text-xs font-medium hover:bg-black cursor-pointer">复制简介</button>
+                  <button id="cardOpenShareBtn" type="button" data-magnet class="pressable py-2 px-4 rounded-full bg-[#f2f2f7] text-[#1d1d1f] text-xs font-medium hover:bg-[#e5e5ea] cursor-pointer">个人贺卡</button>
                 </div>
               </div>
             </div>
@@ -711,31 +686,30 @@
     });
   }
 
-  // ==================== 3D GATEFOLD ORIGAMI GREETING CARD SHEET ====================
+  // ==================== APPLE INVITATION VERTICAL FOLD-OPEN FOLIO ====================
   function initShareCardSheet() {
     const backdrop = document.getElementById("shareBackdrop");
     const openBtn = document.getElementById("shareHubBtn");
     const closeBtn = document.getElementById("closeShareBtn");
-    const origamiCard = document.getElementById("origamiCard");
-    const toggleOrigamiBtn = document.getElementById("toggleOrigamiBtn");
+    const folioEl = document.getElementById("appleFolio");
     const pngPreviewWrap = document.getElementById("sharePngPreviewWrap");
     const cardImg = document.getElementById("shareCardImg");
     const downloadBtn = document.getElementById("downloadCardBtn");
     const copyTextBtn = document.getElementById("copyWechatTextBtn");
     const copyUrlBtn = document.getElementById("copyHubUrlBtn");
     const wechatHint = document.getElementById("shareWechatHint");
-    if (!backdrop || !openBtn || !origamiCard) return;
+    if (!backdrop || !openBtn || !folioEl) return;
 
     let cardTheme = "light";
-    let isOrigamiOpen = false;
+    let isFolioOpen = false;
     let latestDataUrl = "";
     const isWechat = /MicroMessenger/i.test(navigator.userAgent || "");
 
-    function syncOrigamiState() {
-      origamiCard.classList.toggle("is-open", isOrigamiOpen);
-      origamiCard.classList.toggle("paper-dark", cardTheme === "dark");
-      origamiCard.classList.toggle("paper-light", cardTheme !== "dark");
-      if (toggleOrigamiBtn) toggleOrigamiBtn.textContent = isOrigamiOpen ? "合上" : "展开";
+    function syncFolioState() {
+      folioEl.classList.toggle("is-open", isFolioOpen);
+      folioEl.setAttribute("aria-expanded", isFolioOpen ? "true" : "false");
+      folioEl.classList.toggle("stock-dark", cardTheme === "dark");
+      folioEl.classList.toggle("stock-light", cardTheme !== "dark");
     }
 
     function loadImage(src) {
@@ -757,127 +731,110 @@
       ctx.closePath();
     }
 
-    function wrapText(ctx, text, x, y, maxW, lh, maxL) {
+    function wrapCenteredText(ctx, text, cx, y, maxW, lh) {
       const chars = Array.from(String(text || ""));
-      let line = "", cy = y, cnt = 0;
+      let line = "", cy = y;
       for (let i = 0; i < chars.length; i++) {
         const test = line + chars[i];
         if (ctx.measureText(test).width > maxW && line) {
-          cnt++;
-          if (maxL && cnt >= maxL) { ctx.fillText(line.slice(0, -1) + "…", x, cy); return; }
-          ctx.fillText(line, x, cy);
+          ctx.fillText(line, cx, cy);
           line = chars[i];
           cy += lh;
         } else line = test;
       }
-      if (line) ctx.fillText(line, x, cy);
+      if (line) ctx.fillText(line, cx, cy);
     }
 
-    async function renderOrigamiPng(theme) {
-      const W = 1200, H = 820;
+    async function renderAppleCardPng(theme) {
+      const W = 900, H = 1260;
       const cv = document.createElement("canvas");
       cv.width = W; cv.height = H;
       const ctx = cv.getContext("2d");
       const isDark = theme === "dark";
-      const paper = isDark ? "#141417" : "#f6f5f1";
-      const fg = isDark ? "#f5f5f7" : "#141416";
-      const sub = isDark ? "#b0b0b6" : "#48484c";
-      const muted = isDark ? "#7c7c84" : "#86868b";
-      const line = isDark ? "rgba(255,255,255,0.12)" : "rgba(17,17,17,0.1)";
-      const ethos = Array.isArray(author.ethos) ? author.ethos : ["眼里有人", "脚下有土地", "心中有社会"];
+      const bg = isDark ? "#121214" : "#ffffff";
+      const fg = isDark ? "#f5f5f7" : "#1d1d1f";
+      const sub = isDark ? "#a1a1a6" : "#515154";
+      const muted = isDark ? "#76767c" : "#86868b";
+      const line = isDark ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.08)";
+      const ethos = Array.isArray(author.ethos) ? author.ethos.join(" · ") : "眼里有人 · 脚下有土地 · 心中有社会";
+      const cx = W / 2;
 
-      // Specialty archival paper fill
-      ctx.fillStyle = paper;
+      // Pure Apple matte titanium/ceramic fill
+      const grad = ctx.createLinearGradient(0, 0, 0, H);
+      if (isDark) {
+        grad.addColorStop(0, "#1b1b1e");
+        grad.addColorStop(0.42, "#111113");
+        grad.addColorStop(1, "#0d0d0f");
+      } else {
+        grad.addColorStop(0, "#ffffff");
+        grad.addColorStop(0.42, "#f8f8fa");
+        grad.addColorStop(1, "#ffffff");
+      }
+      ctx.fillStyle = grad;
       ctx.fillRect(0, 0, W, H);
 
-      // Center vertical origami valley-fold shading
-      const foldGrad = ctx.createLinearGradient(W * 0.45, 0, W * 0.55, 0);
-      foldGrad.addColorStop(0, "rgba(0,0,0,0)");
-      foldGrad.addColorStop(0.49, isDark ? "rgba(0,0,0,0.45)" : "rgba(0,0,0,0.06)");
-      foldGrad.addColorStop(0.51, isDark ? "rgba(255,255,255,0.05)" : "rgba(255,255,255,0.6)");
-      foldGrad.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = foldGrad;
-      ctx.fillRect(W * 0.45, 0, W * 0.1, H);
-
-      // Subtle diagonal 45° origami fold creases + outer architectural frame
-      ctx.strokeStyle = line;
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(32, 32, W - 64, H - 64);
-
-      ctx.save();
-      ctx.globalAlpha = 0.45;
-      ctx.beginPath();
-      ctx.moveTo(W / 2, 32); ctx.lineTo(W / 2, H - 32);
-      ctx.moveTo(32, 32); ctx.lineTo(W / 2, H / 2);
-      ctx.moveTo(32, H - 32); ctx.lineTo(W / 2, H / 2);
-      ctx.stroke();
-      ctx.restore();
-
-      // LEFT SPREAD: Blind-debossed engraved name + K mark + 3-pillar ethos + bio
-      const lx = 86;
+      // Centered K Emblem
       const logoImg = await loadImage("./assets/logo-k.svg");
-      if (logoImg) ctx.drawImage(logoImg, lx, 82, 54, 54);
-
-      ctx.fillStyle = muted;
-      ctx.font = '500 15px ui-monospace, SFMono-Regular, Menlo, monospace';
-      ctx.fillText("LIU ZHIKUN · 2026", lx + 72, 115);
-
-      // Sculptural Blind-Debossed Engraved Name ("柳 志 锟")
-      const serifFont = '600 58px "Songti SC", "STSong", "Noto Serif CJK SC", Georgia, serif';
-      ctx.font = serifFont;
-      const nameStr = (author.name || "柳志锟").split("").join(" ");
-      // Engraved bevel highlight & recessed shadow
-      ctx.fillStyle = isDark ? "rgba(255,255,255,0.16)" : "rgba(255,255,255,0.95)";
-      ctx.fillText(nameStr, lx, 250);
-      ctx.fillStyle = isDark ? "rgba(0,0,0,0.88)" : "rgba(0,0,0,0.16)";
-      ctx.fillText(nameStr, lx, 246);
-      ctx.fillStyle = isDark ? "rgba(245,245,247,0.9)" : "rgba(20,20,22,0.82)";
-      ctx.fillText(nameStr, lx, 248);
-
-      // 3-Pillar Design Ethos
-      ctx.strokeStyle = line;
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(lx, 314); ctx.lineTo(lx, 444); ctx.stroke();
-
-      ctx.fillStyle = fg;
-      ctx.font = '600 28px "Songti SC", "STSong", "Noto Serif CJK SC", Georgia, serif';
-      ethos.forEach((p, idx) => {
-        ctx.fillText(p, lx + 24, 344 + idx * 46);
-      });
-
-      ctx.fillStyle = sub;
-      ctx.font = '400 20px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
-      wrapText(ctx, author.statement || "", lx, 518, 420, 34, 3);
-
-      ctx.fillStyle = muted;
-      ctx.font = '500 15px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
-      ctx.fillText(author.school || "厦门大学嘉庚学院 · 风景园林", lx, 700);
-      ctx.font = '500 14px ui-monospace, SFMono-Regular, Menlo, monospace';
-      ctx.fillText(author.coords || "24.37°N 118.04°E", lx, 732);
-
-      // RIGHT SPREAD: Framed Real WeChat QR Code
-      const qrImg = await loadImage("./assets/wechat-qr.png");
-      const rxCenter = W * 0.75;
-      const qrBox = 340;
-      const qrX = rxCenter - qrBox / 2;
-      const qrY = 176;
-
-      drawRoundedRect(ctx, qrX, qrY, qrBox, qrBox, 26);
-      ctx.fillStyle = "#ffffff";
-      ctx.fill();
-      ctx.strokeStyle = line;
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-      if (qrImg) ctx.drawImage(qrImg, qrX + 20, qrY + 20, qrBox - 40, qrBox - 40);
+      if (logoImg) {
+        ctx.save();
+        drawRoundedRect(ctx, cx - 44, 112, 88, 88, 22);
+        ctx.clip();
+        ctx.drawImage(logoImg, cx - 44, 112, 88, 88);
+        ctx.restore();
+      }
 
       ctx.textAlign = "center";
+
+      // Laser-etched Apple Sans Name
+      const sansFont = '600 58px -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif';
+      ctx.font = sansFont;
+      const spacedName = (author.name || "柳志锟").split("").join("  ");
+      ctx.fillStyle = isDark ? "rgba(255,255,255,0.1)" : "rgba(255,255,255,1)";
+      ctx.fillText(spacedName, cx, 294);
       ctx.fillStyle = fg;
-      ctx.font = '600 24px "Songti SC", "STSong", "Noto Serif CJK SC", Georgia, serif';
-      ctx.fillText("微信 · " + (author.wechat || "柳kk"), rxCenter, 578);
+      ctx.fillText(spacedName, cx, 292);
 
       ctx.fillStyle = muted;
-      ctx.font = '500 16px ui-monospace, SFMono-Regular, Menlo, monospace';
-      ctx.fillText("https://liuzkk1219-ctrl.github.io/", rxCenter, 616);
+      ctx.font = '500 18px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillText("LIU ZHIKUN · 2026", cx, 344);
+
+      // Ultra-clean 1px Apple Hinge Hairline
+      ctx.strokeStyle = line;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(96, 424);
+      ctx.lineTo(W - 96, 424);
+      ctx.stroke();
+
+      // Ethos & Bio
+      ctx.fillStyle = fg;
+      ctx.font = '600 30px -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif';
+      ctx.fillText(ethos, cx, 520);
+
+      ctx.fillStyle = sub;
+      ctx.font = '400 24px -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif';
+      wrapCenteredText(ctx, author.statement || "", cx, 584, 620, 40);
+
+      // Generous Centered WeChat QR Code
+      const qrImg = await loadImage("./assets/wechat-qr.png");
+      const qrBox = 344;
+      const qrX = cx - qrBox / 2;
+      const qrY = 700;
+      drawRoundedRect(ctx, qrX, qrY, qrBox, qrBox, 32);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.strokeStyle = isDark ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.08)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      if (qrImg) ctx.drawImage(qrImg, qrX + 22, qrY + 22, qrBox - 44, qrBox - 44);
+
+      ctx.fillStyle = fg;
+      ctx.font = '600 26px -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif';
+      ctx.fillText("微信 · " + (author.wechat || "柳kk"), cx, 1118);
+
+      ctx.fillStyle = muted;
+      ctx.font = '500 18px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillText("liuzkk1219-ctrl.github.io", cx, 1162);
 
       ctx.textAlign = "left";
       latestDataUrl = cv.toDataURL("image/png");
@@ -885,29 +842,28 @@
       return latestDataUrl;
     }
 
-    const toggleOrigami = () => {
-      isOrigamiOpen = !isOrigamiOpen;
-      syncOrigamiState();
+    const toggleFolio = () => {
+      isFolioOpen = !isFolioOpen;
+      syncFolioState();
     };
 
     const openShare = () => {
-      isOrigamiOpen = false;
+      isFolioOpen = false;
       if (pngPreviewWrap) { pngPreviewWrap.classList.add("hidden"); pngPreviewWrap.classList.remove("flex"); }
-      syncOrigamiState();
+      syncFolioState();
       backdrop.classList.remove("is-closed");
-      renderOrigamiPng(cardTheme);
+      renderAppleCardPng(cardTheme);
     };
     const closeShare = () => backdrop.classList.add("is-closed");
 
     openBtn.addEventListener("click", openShare);
     if (closeBtn) closeBtn.addEventListener("click", closeShare);
-    if (toggleOrigamiBtn) toggleOrigamiBtn.addEventListener("click", (e) => { e.stopPropagation(); toggleOrigami(); });
-    origamiCard.addEventListener("click", (e) => {
-      if (isOrigamiOpen && e.target.closest("img")) return;
-      toggleOrigami();
+    folioEl.addEventListener("click", (e) => {
+      if (isFolioOpen && e.target.closest('img[src*="wechat-qr"]')) return;
+      toggleFolio();
     });
-    origamiCard.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleOrigami(); }
+    folioEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleFolio(); }
     });
     backdrop.addEventListener("click", (e) => { if (e.target === backdrop) closeShare(); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !backdrop.classList.contains("is-closed")) closeShare(); });
@@ -920,30 +876,30 @@
           b.classList.toggle("active", act);
           b.setAttribute("aria-selected", act ? "true" : "false");
         });
-        syncOrigamiState();
-        renderOrigamiPng(cardTheme);
+        syncFolioState();
+        renderAppleCardPng(cardTheme);
       });
     });
 
     if (downloadBtn) {
       downloadBtn.addEventListener("click", async () => {
-        const url = latestDataUrl || await renderOrigamiPng(cardTheme);
+        const url = latestDataUrl || await renderAppleCardPng(cardTheme);
         if (!url) return;
         if (isWechat && pngPreviewWrap) {
           pngPreviewWrap.classList.remove("hidden");
           pngPreviewWrap.classList.add("flex");
           if (wechatHint) {
-            wechatHint.textContent = "长按上方折纸贺卡即可发送给微信好友或保存相册";
+            wechatHint.textContent = "长按上方贺卡可直接转发微信好友或保存相册";
             wechatHint.classList.remove("hidden");
           }
-          showToast("请长按上方贺卡图片保存或转发");
+          showToast("请长按上方贺卡保存或转发");
           return;
         }
         const a = document.createElement("a");
         a.href = url;
-        a.download = `柳志锟_折纸贺卡_${cardTheme === "dark" ? "墨纸" : "白纸"}.png`;
+        a.download = `柳志锟_个人贺卡_${cardTheme === "dark" ? "深空黑" : "陶瓷白"}.png`;
         document.body.appendChild(a); a.click(); a.remove();
-        showToast("已保存折纸贺卡 PNG");
+        showToast("已保存个人贺卡 PNG");
       });
     }
     if (copyTextBtn) {

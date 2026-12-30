@@ -1,52 +1,50 @@
-/* K · Apple-Minimalist Architectural Portfolio System (Light Gallery & Nocturnal Darkroom) */
+/* K · Pure Apple Minimalist Portfolio System (Light & Dark Gallery) */
 :root {
   --bg-canvas: #f5f5f7;
   --surface: #ffffff;
-  --surface-subtle: rgba(255, 255, 255, 0.78);
+  --surface-subtle: rgba(255, 255, 255, 0.8);
   --surface-muted: #ebebf0;
-  --ink: #111111;
-  --ink-secondary: #48484c;
-  --ink-muted: #6e6e73;
-  --hairline: rgba(0, 0, 0, 0.075);
-  --hairline-strong: rgba(0, 0, 0, 0.18);
-  --accent-bg: #111111;
+  --ink: #1d1d1f;
+  --ink-secondary: #515154;
+  --ink-muted: #86868b;
+  --hairline: rgba(0, 0, 0, 0.07);
+  --hairline-strong: rgba(0, 0, 0, 0.16);
+  --accent-bg: #1d1d1f;
   --accent-fg: #ffffff;
-  --accent-hover: #262629;
-  --glass-bg: rgba(245, 245, 247, 0.78);
+  --accent-hover: #000000;
+  --glass-bg: rgba(245, 245, 247, 0.8);
   --dock-bg: rgba(255, 255, 255, 0.86);
-  --seg-track: #e6e6eb;
-  --shadow-plate: 0 18px 44px -24px rgba(0, 0, 0, 0.18), 0 1px 4px rgba(0, 0, 0, 0.04);
-  --shadow-plate-drag: 0 28px 64px -20px rgba(0, 0, 0, 0.28);
-  --shadow-dock: 0 14px 36px -12px rgba(0, 0, 0, 0.18), 0 1px 6px rgba(0, 0, 0, 0.05);
-  --shadow-dossier: 0 16px 38px -22px rgba(0, 0, 0, 0.12);
-  --crosshair: rgba(17, 17, 17, 0.22);
-  --grain-opacity: 0.028;
+  --seg-track: #e8e8ed;
+  --shadow-plate: 0 18px 44px -24px rgba(0, 0, 0, 0.16), 0 1px 4px rgba(0, 0, 0, 0.04);
+  --shadow-plate-drag: 0 28px 64px -20px rgba(0, 0, 0, 0.26);
+  --shadow-dock: 0 14px 36px -12px rgba(0, 0, 0, 0.16), 0 1px 6px rgba(0, 0, 0, 0.04);
+  --shadow-dossier: 0 16px 38px -22px rgba(0, 0, 0, 0.1);
+  --shadow-card: 0 28px 60px -24px rgba(0, 0, 0, 0.32), 0 2px 10px rgba(0, 0, 0, 0.06);
   --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 html[data-theme="dark"] {
-  --bg-canvas: #0b0b0d;
-  --surface: #151518;
-  --surface-subtle: rgba(26, 26, 30, 0.78);
-  --surface-muted: #202025;
+  --bg-canvas: #000000;
+  --surface: #141416;
+  --surface-subtle: rgba(24, 24, 27, 0.82);
+  --surface-muted: #1e1e22;
   --ink: #f5f5f7;
-  --ink-secondary: #b2b2b8;
+  --ink-secondary: #a1a1a6;
   --ink-muted: #86868b;
   --hairline: rgba(255, 255, 255, 0.09);
   --hairline-strong: rgba(255, 255, 255, 0.22);
   --accent-bg: #f5f5f7;
-  --accent-fg: #0b0b0d;
-  --accent-hover: #e2e2e7;
-  --glass-bg: rgba(11, 11, 13, 0.78);
-  --dock-bg: rgba(24, 24, 28, 0.86);
-  --seg-track: #1d1d22;
-  --shadow-plate: 0 26px 60px -22px rgba(0, 0, 0, 0.76), 0 0 0 1px rgba(255, 255, 255, 0.06);
-  --shadow-plate-drag: 0 36px 76px -18px rgba(0, 0, 0, 0.85);
-  --shadow-dock: 0 18px 44px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --accent-fg: #000000;
+  --accent-hover: #ffffff;
+  --glass-bg: rgba(0, 0, 0, 0.78);
+  --dock-bg: rgba(22, 22, 25, 0.86);
+  --seg-track: #1c1c20;
+  --shadow-plate: 0 26px 60px -22px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --shadow-plate-drag: 0 36px 76px -18px rgba(0, 0, 0, 0.86);
+  --shadow-dock: 0 18px 44px -12px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08);
   --shadow-dossier: 0 22px 48px -20px rgba(0, 0, 0, 0.56);
-  --crosshair: rgba(255, 255, 255, 0.2);
-  --grain-opacity: 0.04;
+  --shadow-card: 0 34px 70px -20px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
 
 * {
@@ -72,16 +70,9 @@ body {
   transition: background-color 0.3s var(--ease-apple), color 0.3s var(--ease-apple);
 }
 
-/* Editorial Songti Serif + Apple Sans + Tabular Monospace (Zero-VPN Instant Load) */
-.font-serif-display {
-  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", Georgia, serif;
-  letter-spacing: -0.015em;
-  font-feature-settings: "kern" 1;
-}
-
 .font-display {
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Helvetica Neue", sans-serif;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.028em;
 }
 
 .font-mono-num {
@@ -98,8 +89,8 @@ body {
 .surface-footer {
   background: var(--glass-bg);
   border-top: 1px solid var(--hairline);
-  backdrop-filter: saturate(180%) blur(18px);
-  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
   transition: background-color 0.3s ease, border-color 0.3s ease;
 }
 
@@ -107,7 +98,7 @@ body {
   background: var(--accent-bg);
   color: var(--accent-fg);
   border: 1px solid transparent;
-  box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.32);
 }
 .btn-primary:hover {
   background: var(--accent-hover);
@@ -130,54 +121,6 @@ body {
   border-color: var(--hairline-strong);
 }
 
-/* Subtle Archival Paper / Darkroom Micro-Grain Overlay */
-.arch-grain {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 90;
-  opacity: var(--grain-opacity);
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-repeat: repeat;
-  background-size: 180px 180px;
-}
-
-/* Architectural Drafting Corner Registration Crosshairs (+) */
-.arch-stage-frame {
-  position: relative;
-}
-.arch-crosshair {
-  position: absolute;
-  width: 11px;
-  height: 11px;
-  pointer-events: none;
-  z-index: 5;
-  opacity: 0.85;
-}
-.arch-crosshair::before,
-.arch-crosshair::after {
-  content: "";
-  position: absolute;
-  background: var(--crosshair);
-  transition: background-color 0.3s ease;
-}
-.arch-crosshair::before {
-  left: 5px;
-  top: 0;
-  width: 1px;
-  height: 11px;
-}
-.arch-crosshair::after {
-  top: 5px;
-  left: 0;
-  height: 1px;
-  width: 11px;
-}
-.arch-crosshair.tl { top: 8px; left: 0; }
-.arch-crosshair.tr { top: 8px; right: 0; }
-.arch-crosshair.bl { bottom: 8px; left: 0; }
-.arch-crosshair.br { bottom: 8px; right: 0; }
-
 /* Sticky Translucent Header */
 .glass-header {
   background: var(--glass-bg);
@@ -193,11 +136,11 @@ body {
   transition: transform 0.28s var(--ease-spring), box-shadow 0.28s ease;
 }
 html[data-theme="dark"] .app-logo-mark {
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 4px 16px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 4px 16px rgba(0, 0, 0, 0.5);
 }
 @media (hover: hover) and (pointer: fine) {
   .brand-link:hover .app-logo-mark {
-    transform: scale(1.05) rotate(-1.5deg);
+    transform: scale(1.05);
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
   }
 }
@@ -211,7 +154,7 @@ html[data-theme="dark"] .app-logo-mark {
   transform: scale(0.965) !important;
 }
 
-/* Gliding Segmented Pill Control (Desktop Header + Mobile Bottom Floating Island) */
+/* Gliding Segmented Pill Control */
 .seg-wrap {
   position: relative;
   background: var(--seg-track);
@@ -229,7 +172,7 @@ html[data-theme="dark"] .app-logo-mark {
   left: 3px;
   border-radius: 9999px;
   background: var(--accent-bg);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
   transition: transform 0.36s var(--ease-apple), width 0.36s var(--ease-apple), background-color 0.3s ease;
   pointer-events: none;
   z-index: 0;
@@ -292,7 +235,7 @@ html[data-theme="dark"] .app-logo-mark {
   transition: transform 0.08s ease-out, background-color 0.2s ease, border-color 0.2s ease;
 }
 
-/* ==================== VIEW 1: ARTWORK-FIRST STACK PLATE DECK + HAIRLINE TABS ==================== */
+/* ==================== VIEW 1: ARTWORK-FIRST STACK PLATE DECK ==================== */
 .plate-stack-wrap {
   position: relative;
   width: 100%;
@@ -408,7 +351,7 @@ html[data-theme="dark"] .plate-card[data-stack-pos="2"] {
   filter: grayscale(100%) contrast(1.06) brightness(0.98);
 }
 
-/* Editorial Architectural Hairline Plate Tabs (Zero Pill Clutter) */
+/* Minimal Hairline Plate Tabs */
 .plate-tab {
   position: relative;
   display: inline-flex;
@@ -446,7 +389,7 @@ html[data-theme="dark"] .plate-card[data-stack-pos="2"] {
   transform: scaleX(1);
 }
 
-/* Optical Magnifying Loupe (Press & Hold on Front Plate) */
+/* Optical Magnifying Loupe */
 #stageLoupe {
   position: absolute;
   top: 0;
@@ -468,7 +411,7 @@ html[data-theme="dark"] .plate-card[data-stack-pos="2"] {
   opacity: 1;
 }
 
-/* ==================== VIEW 2: PHYSICAL ARCHIVE DOSSIER DRAWER ==================== */
+/* ==================== VIEW 2: MINIMAL ARCHIVE DOSSIER ==================== */
 .dossier-row {
   background: var(--surface);
   border: 1px solid var(--hairline);
@@ -500,18 +443,18 @@ html[data-theme="dark"] .plate-card[data-stack-pos="2"] {
   transform: rotate(45deg);
 }
 
-/* ==================== VIEW 3: SCULPTURAL DEBROSSED MONOCHROME CARD (iOS SAFARI SAFE) ==================== */
+/* ==================== VIEW 3: APPLE CARD TITANIUM PERSONAL CARD (iOS SAFARI SAFE) ==================== */
 .id-card-scene {
   perspective: 1400px;
   -webkit-perspective: 1400px;
   width: 100%;
-  max-width: 530px;
+  max-width: 480px;
   margin: 0 auto;
 }
 .id-card-tilt {
   transform-style: preserve-3d;
   -webkit-transform-style: preserve-3d;
-  transition: transform 0.34s var(--ease-apple);
+  transition: transform 0.36s var(--ease-apple);
   will-change: transform;
 }
 .id-card-tilt.is-tilting {
@@ -520,8 +463,8 @@ html[data-theme="dark"] .plate-card[data-stack-pos="2"] {
 .id-card-flipper {
   position: relative;
   width: 100%;
-  aspect-ratio: 1.54 / 1;
-  min-height: 334px;
+  aspect-ratio: 1.586 / 1;
+  min-height: 300px;
   transform-style: preserve-3d;
   -webkit-transform-style: preserve-3d;
   transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
@@ -543,35 +486,32 @@ html[data-theme="dark"] .plate-card[data-stack-pos="2"] {
   justify-content: space-between;
   transition: opacity 0.01s linear 0.17s, visibility 0.01s linear 0.17s;
 }
+/* Space Black Titanium Matte Finish */
 .id-card-front {
   background:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.065) 0%, rgba(255, 255, 255, 0.012) 48%, rgba(255, 255, 255, 0) 48.3%),
-    radial-gradient(circle at 86% 16%, rgba(255, 255, 255, 0.075), transparent 52%),
-    #101012;
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.13);
-  box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    radial-gradient(120% 90% at 14% 0%, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0) 56%),
+    linear-gradient(160deg, #1b1b1e 0%, #111113 54%, #0b0b0d 100%);
+  color: #f5f5f7;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.14);
   transform: rotateY(0deg) translateZ(1px);
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
 }
+/* Ceramic White Titanium Matte Finish */
 .id-card-back {
   background:
-    linear-gradient(135deg, rgba(17, 17, 17, 0.025) 0%, rgba(17, 17, 17, 0) 52%),
-    #f9f8f5;
-  color: #111111;
-  border: 1px solid rgba(0, 0, 0, 0.085);
-  box-shadow: 0 24px 56px -26px rgba(0, 0, 0, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.92);
+    radial-gradient(120% 90% at 18% 0%, rgba(255, 255, 255, 1) 0%, rgba(246, 246, 248, 1) 100%);
+  color: #1d1d1f;
+  border: 1px solid rgba(0, 0, 0, 0.075);
+  box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 1);
   transform: rotateY(180deg) translateZ(1px);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
 }
-html[data-theme="dark"] .id-card-back {
-  box-shadow: 0 30px 64px -20px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.16);
-}
-/* Bulletproof iOS Safari midpoint visibility swap (eliminates mirrored bleed-through) */
+/* Bulletproof iOS Safari midpoint visibility swap */
 .id-card-flipper.is-flipped .id-card-front {
   opacity: 0;
   visibility: hidden;
@@ -583,55 +523,16 @@ html[data-theme="dark"] .id-card-back {
   pointer-events: auto;
 }
 
-/* Subtle Swiss architectural inner registration frame */
-.id-card-frame {
-  position: absolute;
-  inset: 11px;
-  border-radius: 13px;
-  pointer-events: none;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
-.id-card-back .id-card-frame {
-  border-color: rgba(17, 17, 17, 0.075);
-}
-
-/* Large cropped 7px K Origami blind-debossed relief watermark on Front Face */
-.id-card-watermark {
-  position: absolute;
-  right: -28px;
-  bottom: -26px;
-  width: 210px;
-  height: 210px;
-  pointer-events: none;
-  opacity: 0.055;
-  z-index: 1;
-}
-
-/* Sculptural vertical architectural colophon on right edge of card */
-.id-card-vertical {
-  writing-mode: vertical-rl;
-  letter-spacing: 0.22em;
-}
-
-/* Blind-debossed / letterpress carved typography */
-.deboss-on-dark {
-  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.16);
-}
-.deboss-on-light {
-  color: rgba(24, 24, 27, 0.72);
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.96), 0 -1px 1px rgba(0, 0, 0, 0.22);
-}
-
 .id-card-glare {
   position: absolute;
   inset: 0;
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.28s ease;
-  background: radial-gradient(320px circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, 0.14), transparent 62%);
+  background: radial-gradient(340px circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, 0.14), transparent 62%);
 }
 .id-card-back .id-card-glare {
-  background: radial-gradient(320px circle at var(--gx, 50%) var(--gy, 50%), rgba(17, 17, 17, 0.05), transparent 62%);
+  background: radial-gradient(340px circle at var(--gx, 50%) var(--gy, 50%), rgba(0, 0, 0, 0.045), transparent 62%);
 }
 .id-card-tilt.is-tilting .id-card-glare {
   opacity: 1;
@@ -640,16 +541,16 @@ html[data-theme="dark"] .id-card-back {
 /* Interactive K-Logo 7px Swiss Grid X-Ray inside Card */
 .k-xray-box {
   position: relative;
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   transition: transform 0.28s var(--ease-spring), border-color 0.24s ease;
 }
 .k-xray-box:hover {
   transform: scale(1.06);
-  border-color: rgba(255, 255, 255, 0.45);
+  border-color: rgba(255, 255, 255, 0.42);
 }
 .k-xray-overlay {
   position: absolute;
@@ -663,184 +564,107 @@ html[data-theme="dark"] .id-card-back {
   opacity: 1;
 }
 
-/* ==================== INTERACTIVE 3D GATEFOLD ORIGAMI GREETING CARD (SHARE MODAL) ==================== */
-.origami-stage {
-  perspective: 1500px;
-  -webkit-perspective: 1500px;
-  width: 100%;
-  padding: 6px 4px;
-}
-.origami-card {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 1.48 / 1;
-  min-height: 274px;
-  border-radius: 18px;
-  transform-style: preserve-3d;
-  -webkit-transform-style: preserve-3d;
-  user-select: none;
-  -webkit-user-select: none;
-}
-.origami-card.paper-light {
-  --og-paper: #f6f5f1;
-  --og-paper-alt: #efeee9;
-  --og-ink: #141416;
-  --og-muted: #6e6e73;
-  --og-line: rgba(17, 17, 17, 0.1);
-  --og-crease: rgba(17, 17, 17, 0.08);
-  --og-engrave-color: rgba(24, 24, 27, 0.68);
-  --og-engrave-shadow: 0 1px 0 rgba(255, 255, 255, 0.96), 0 -1px 1px rgba(0, 0, 0, 0.24);
-}
-.origami-card.paper-dark {
-  --og-paper: #141417;
-  --og-paper-alt: #1b1b20;
-  --og-ink: #f5f5f7;
-  --og-muted: #8e8e94;
-  --og-line: rgba(255, 255, 255, 0.11);
-  --og-crease: rgba(0, 0, 0, 0.55);
-  --og-engrave-color: rgba(245, 245, 247, 0.78);
-  --og-engrave-shadow: 0 -1px 1px rgba(0, 0, 0, 0.95), 0 1px 0 rgba(255, 255, 255, 0.16);
-}
-
-/* Interior Spread (Revealed when Gatefold Doors Swing Open) */
-.origami-inside {
-  position: absolute;
-  inset: 0;
-  border-radius: 18px;
+/* ==================== APPLE INVITATION VERTICAL FOLD-OPEN FOLIO (SHARE MODAL) ==================== */
+.apple-folio {
+  border-radius: 22px;
   overflow: hidden;
-  background:
-    linear-gradient(90deg, transparent 47.5%, var(--og-crease) 50%, transparent 52.5%),
-    var(--og-paper);
-  color: var(--og-ink);
-  border: 1px solid var(--og-line);
-  box-shadow: 0 20px 44px -22px rgba(0, 0, 0, 0.28);
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  transform: translateZ(0px);
-}
-.origami-inside-frame {
-  position: absolute;
-  inset: 10px;
-  border-radius: 10px;
-  border: 1px solid var(--og-line);
-  pointer-events: none;
-}
-
-/* Left & Right 3D Origami Gatefold Doors */
-.origami-door {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 50%;
-  z-index: 20;
-  transform-style: preserve-3d;
-  -webkit-transform-style: preserve-3d;
-  transition: transform 0.84s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease 0.42s;
+  border: 1px solid var(--af-border);
+  background: var(--af-bg);
+  color: var(--af-ink);
+  box-shadow: var(--af-shadow);
+  transition: background-color 0.3s var(--ease-apple), border-color 0.3s ease, box-shadow 0.3s ease;
+  perspective: 1200px;
+  -webkit-perspective: 1200px;
   cursor: pointer;
 }
-.origami-door.door-left {
-  left: 0;
-  transform-origin: left center;
+.apple-folio.stock-light {
+  --af-bg: linear-gradient(180deg, #ffffff 0%, #f7f7f9 100%);
+  --af-lower: #ffffff;
+  --af-ink: #1d1d1f;
+  --af-sub: #515154;
+  --af-muted: #86868b;
+  --af-border: rgba(0, 0, 0, 0.075);
+  --af-hinge: rgba(0, 0, 0, 0.07);
+  --af-etched: rgba(29, 29, 31, 0.86);
+  --af-etched-shadow: 0 1px 0 rgba(255, 255, 255, 1), 0 -0.5px 0 rgba(0, 0, 0, 0.14);
+  --af-shadow: 0 20px 48px -22px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
-.origami-door.door-right {
-  right: 0;
-  transform-origin: right center;
-}
-.origami-card.is-open .origami-door {
-  pointer-events: none;
-  opacity: 0;
-}
-.origami-card.is-open .origami-door.door-left {
-  transform: rotateY(-104deg);
-}
-.origami-card.is-open .origami-door.door-right {
-  transform: rotateY(104deg);
-}
-.origami-card:not(.is-open) .origami-door {
-  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
-  opacity: 1;
-}
-
-.door-face {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  transition: opacity 0.01s linear 0.2s, visibility 0.01s linear 0.2s;
-}
-.door-left .door-face {
-  border-radius: 18px 0 0 18px;
-}
-.door-right .door-face {
-  border-radius: 0 18px 18px 0;
-}
-.door-front {
-  background: var(--og-paper);
-  border: 1px solid var(--og-line);
-  transform: rotateY(0deg) translateZ(1px);
-  opacity: 1;
-  visibility: visible;
-}
-.door-left .door-front {
-  border-right: 1px solid var(--og-crease);
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, transparent 55%), var(--og-paper);
-}
-.door-right .door-front {
-  border-left: 1px solid var(--og-crease);
-  background: linear-gradient(225deg, rgba(0, 0, 0, 0.035) 0%, transparent 55%), var(--og-paper);
-}
-.door-back {
-  background: var(--og-paper-alt);
-  border: 1px solid var(--og-line);
-  transform: rotateY(180deg) translateZ(1px);
-  opacity: 0;
-  visibility: hidden;
-}
-.origami-card.is-open .door-front {
-  opacity: 0;
-  visibility: hidden;
-}
-.origami-card.is-open .door-back {
-  opacity: 1;
-  visibility: visible;
+.apple-folio.stock-dark {
+  --af-bg: linear-gradient(180deg, #1b1b1e 0%, #111113 100%);
+  --af-lower: #121215;
+  --af-ink: #f5f5f7;
+  --af-sub: #a1a1a6;
+  --af-muted: #76767c;
+  --af-border: rgba(255, 255, 255, 0.11);
+  --af-hinge: rgba(255, 255, 255, 0.09);
+  --af-etched: rgba(245, 245, 247, 0.9);
+  --af-etched-shadow: 0 -1px 0 rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.12);
+  --af-shadow: 0 26px 56px -20px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
-/* Full-width seamlessly split cover art across the two gatefold doors */
-.door-art {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 200%;
+/* Upper Cover Face (Laser-Etched Name + K Emblem; smoothly settles when unfolded) */
+.folio-cover {
+  position: relative;
+  padding: 34px 28px 28px;
+  text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  transition: padding 0.56s var(--ease-apple);
 }
-.door-left .door-art { left: 0; }
-.door-right .door-art { left: -100%; }
+.apple-folio.is-open .folio-cover {
+  padding: 24px 26px 20px;
+}
 
-.origami-engrave-title {
-  color: var(--og-engrave-color);
-  text-shadow: var(--og-engrave-shadow);
-  letter-spacing: 0.28em;
-  text-indent: 0.28em;
+.folio-etched-name {
+  color: var(--af-etched);
+  text-shadow: var(--af-etched-shadow);
+  letter-spacing: 0.22em;
+  text-indent: 0.22em;
+  transition: font-size 0.45s var(--ease-apple), margin 0.45s var(--ease-apple);
 }
-.origami-seal {
-  width: 44px;
-  height: 44px;
+
+.folio-chevron {
+  width: 28px;
+  height: 28px;
   border-radius: 9999px;
-  background: var(--og-paper-alt);
-  border: 1px solid var(--og-line);
-  box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.4);
-  display: flex;
+  border: 1px solid var(--af-border);
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.3s var(--ease-spring);
+  color: var(--af-muted);
+  transition: transform 0.46s var(--ease-apple), opacity 0.3s ease;
 }
-.origami-card:hover:not(.is-open) .origami-seal {
-  transform: scale(1.07);
+.apple-folio.is-open .folio-chevron {
+  transform: rotate(180deg);
+}
+
+/* Vertical 3D Unfolding Lower Leaf (Single-Column Spacious Ethos + WeChat QR) */
+.folio-fold-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+  background: var(--af-lower);
+}
+.apple-folio.is-open .folio-fold-wrap {
+  grid-template-rows: 1fr;
+}
+.folio-fold-inner {
+  overflow: hidden;
+  transform-origin: top center;
+  transform: rotateX(-22deg);
+  opacity: 0;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease 0.08s;
+}
+.apple-folio.is-open .folio-fold-inner {
+  transform: rotateX(0deg);
+  opacity: 1;
+}
+.folio-hinge-line {
+  height: 1px;
+  background: var(--af-hinge);
+  width: 100%;
 }
 
 /* ==================== BESPOKE FULL-SCREEN VIEW ENTRANCE ANIMATIONS ==================== */
@@ -867,9 +691,9 @@ body.is-leaving {
 
 /* Modals */
 .modal-backdrop {
-  background: rgba(11, 11, 13, 0.44);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(0, 0, 0, 0.44);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   transition: opacity 0.24s ease;
 }
 .modal-backdrop.is-closed {
@@ -905,10 +729,8 @@ body.is-leaving {
 @media (max-width: 640px) {
   .plate-stack-wrap { padding-right: 10px; padding-bottom: 10px; }
   .plate-card { border-radius: 18px; }
-  .id-card-face { padding: 22px; border-radius: 20px; }
-  .id-card-flipper { min-height: 360px; }
-  .origami-card { aspect-ratio: 1.24 / 1; min-height: 286px; }
-  .arch-crosshair { opacity: 0.6; }
+  .id-card-face { padding: 22px 24px; border-radius: 20px; }
+  .id-card-flipper { min-height: 332px; }
   input { font-size: 16px !important; }
 }
 

@@ -12,7 +12,7 @@
   </script>
   <link rel="preconnect" href="https://cdn.tailwindcss.com" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <link rel="stylesheet" href="./styles/hub.css?v=20261230" />
+  <link rel="stylesheet" href="./styles/hub.css?v=20261230c" />
   <style>
     .board-frame {
       position: relative;
@@ -55,13 +55,13 @@
       z-index: 70;
       display: flex;
       flex-direction: column;
-      background: #0b0b0d;
+      background: #000000;
       color: #f5f5f7;
       transition: opacity 0.26s var(--ease-apple), background-color 0.26s ease;
     }
     #dzLightbox.wall-light {
-      background: #ececef;
-      color: #111111;
+      background: #f5f5f7;
+      color: #1d1d1f;
     }
     #dzLightbox.is-closed {
       opacity: 0;
@@ -100,7 +100,7 @@
       pointer-events: none;
     }
     #dzLightbox.wall-light #dzImg {
-      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.16);
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.14);
     }
     .dz-glass {
       background: rgba(24, 24, 27, 0.78);
@@ -112,10 +112,10 @@
     #dzLightbox.wall-light .dz-glass {
       background: rgba(255, 255, 255, 0.88);
       border: 1px solid rgba(0, 0, 0, 0.09);
-      color: #111111;
+      color: #1d1d1f;
     }
 
-    /* Minimap Navigator (Desktop when zoomed) */
+    /* Minimap Navigator */
     #dzMinimap {
       position: absolute;
       right: 18px;
@@ -145,7 +145,6 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
-  <div class="arch-grain" aria-hidden="true"></div>
 
   <!-- Full-Width Sticky Translucent Header -->
   <header class="sticky top-0 z-40 glass-header">
@@ -174,32 +173,27 @@
     </div>
   </header>
 
-  <main class="flex-1 w-full max-w-[1520px] mx-auto px-5 sm:px-8 lg:px-14 py-7 sm:py-10">
-    <div class="arch-stage-frame py-5 sm:py-6 space-y-8">
-      <span class="arch-crosshair tl" aria-hidden="true"></span>
-      <span class="arch-crosshair tr" aria-hidden="true"></span>
-
-      <!-- Minimal Widescreen Title Row -->
-      <section class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 reveal pb-6 hairline-b">
-        <div class="space-y-2">
-          <div class="flex items-center gap-2.5 text-[11px] font-mono-num tracking-[0.08em] ink-muted">
-            <span id="galMetaFolio" class="ink-primary font-semibold" data-decrypt>01 · 2026</span>
-            <span class="opacity-35">/</span>
-            <span id="galMetaCount" data-decrypt>共 2 张 A1 图纸</span>
-          </div>
-          <h1 id="galTitle" class="font-serif-display text-2xl sm:text-4xl font-semibold ink-primary leading-tight" data-split></h1>
-          <p id="galSubtitle" class="text-sm ink-secondary"></p>
+  <main class="flex-1 w-full max-w-[1520px] mx-auto px-5 sm:px-8 lg:px-14 py-7 sm:py-10 space-y-8">
+    <!-- Minimal Widescreen Title Row -->
+    <section class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 reveal pb-6 hairline-b">
+      <div class="space-y-2">
+        <div class="flex items-center gap-2.5 text-[11px] font-mono-num tracking-[0.08em] ink-muted">
+          <span id="galMetaFolio" class="ink-primary font-semibold" data-decrypt>01 · 2026</span>
+          <span class="opacity-35">/</span>
+          <span id="galMetaCount" data-decrypt>共 2 张 A1 图纸</span>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <a id="galSiteLinkMobile" href="./" class="pressable btn-primary sm:hidden inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium">
-            <span>专题网站 ↗</span>
-          </a>
-        </div>
-      </section>
+        <h1 id="galTitle" class="font-display text-2xl sm:text-4xl font-semibold ink-primary leading-tight" data-split></h1>
+        <p id="galSubtitle" class="text-sm ink-secondary"></p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <a id="galSiteLinkMobile" href="./" class="pressable btn-primary sm:hidden inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium">
+          <span>专题网站 ↗</span>
+        </a>
+      </div>
+    </section>
 
-      <!-- Widescreen Unobstructed Exhibition Boards Grid -->
-      <section id="boardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-7 lg:gap-10 reveal"></section>
-    </div>
+    <!-- Widescreen Unobstructed Exhibition Boards Grid -->
+    <section id="boardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-7 lg:gap-10 reveal"></section>
   </main>
 
   <!-- Minimal Footer -->
@@ -212,7 +206,6 @@
 
   <!-- Fullscreen Precision Deep-Zoom Lightbox -->
   <div id="dzLightbox" class="is-closed" role="dialog" aria-modal="true" aria-label="高清图纸查看器">
-    <!-- Top Bar -->
     <div class="relative z-20 px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
       <div class="min-w-0 flex items-center gap-2.5">
         <span id="dzBoardIndex" class="font-mono-num text-[11px] px-2.5 py-1 rounded-full dz-glass shrink-0">01 / 02</span>
@@ -230,13 +223,11 @@
       </div>
     </div>
 
-    <!-- Interactive Pan/Zoom Stage -->
     <div id="dzStage">
       <div id="dzTransform">
         <img id="dzImg" alt="高清设计图纸" draggable="false" />
       </div>
 
-      <!-- Desktop Minimap -->
       <div id="dzMinimap" class="dz-glass hidden sm:block">
         <div class="relative w-full">
           <img id="dzMiniImg" alt="缩略导航" class="w-full h-auto block rounded-md opacity-90" />
@@ -245,7 +236,6 @@
       </div>
     </div>
 
-    <!-- Floating Bottom Control Dock -->
     <div class="relative z-20 px-4 pb-5 pt-2 flex items-center justify-center">
       <div class="dz-glass rounded-full px-2.5 py-1.5 flex items-center gap-1 sm:gap-1.5 shadow-2xl">
         <button id="dzPrevBtn" type="button" class="pressable w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center text-xs cursor-pointer" aria-label="上一张图纸">←</button>
@@ -263,8 +253,8 @@
   <!-- Toast Container -->
   <div id="toastWrap" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[80] pointer-events-none flex flex-col items-center gap-2"></div>
 
-  <script src="./data/projects.config.js?v=20261230"></script>
-  <script src="./js/motion-bits.js?v=20261230"></script>
-  <script src="./js/gallery.js?v=20261230"></script>
+  <script src="./data/projects.config.js?v=20261230c"></script>
+  <script src="./js/motion-bits.js?v=20261230c"></script>
+  <script src="./js/gallery.js?v=20261230c"></script>
 </body>
 </html>
