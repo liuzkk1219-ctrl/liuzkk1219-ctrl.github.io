@@ -179,6 +179,9 @@ html[data-theme="dark"] .app-logo-mark {
   gap: 2px;
   transition: background-color 0.3s ease;
 }
+@media (max-width: 767px) {
+  #desktopSegWrap { display: none; }
+}
 .seg-slider {
   position: absolute;
   top: 3px;
