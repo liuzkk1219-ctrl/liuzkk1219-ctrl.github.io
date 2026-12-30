@@ -1,4 +1,22 @@
 /* K · Pure Apple Minimalist Portfolio System (Light & Dark Gallery) */
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root) {
+  animation: vtFadeOut 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+::view-transition-new(root) {
+  animation: vtFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes vtFadeOut {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.99); }
+}
+@keyframes vtFadeIn {
+  from { opacity: 0; transform: scale(1.008); }
+  to { opacity: 1; transform: scale(1); }
+}
+
 :root {
   --bg-canvas: #f5f5f7;
   --surface: #ffffff;
@@ -12,8 +30,8 @@
   --accent-bg: #1d1d1f;
   --accent-fg: #ffffff;
   --accent-hover: #000000;
-  --glass-bg: rgba(245, 245, 247, 0.8);
-  --dock-bg: rgba(255, 255, 255, 0.86);
+  --glass-bg: rgba(245, 245, 247, 0.84);
+  --dock-bg: rgba(255, 255, 255, 0.88);
   --seg-track: #e8e8ed;
   --shadow-plate: 0 18px 44px -24px rgba(0, 0, 0, 0.16), 0 1px 4px rgba(0, 0, 0, 0.04);
   --shadow-plate-drag: 0 28px 64px -20px rgba(0, 0, 0, 0.26);
@@ -37,8 +55,8 @@ html[data-theme="dark"] {
   --accent-bg: #f5f5f7;
   --accent-fg: #000000;
   --accent-hover: #ffffff;
-  --glass-bg: rgba(0, 0, 0, 0.78);
-  --dock-bg: rgba(22, 22, 25, 0.86);
+  --glass-bg: rgba(0, 0, 0, 0.82);
+  --dock-bg: rgba(22, 22, 25, 0.88);
   --seg-track: #1c1c20;
   --shadow-plate: 0 26px 60px -22px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.06);
   --shadow-plate-drag: 0 36px 76px -18px rgba(0, 0, 0, 0.86);
@@ -58,7 +76,6 @@ html {
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  transition: background-color 0.3s var(--ease-apple), color 0.3s var(--ease-apple);
 }
 
 body {
@@ -66,8 +83,7 @@ body {
   color: var(--ink);
   overflow-x: hidden;
   overscroll-behavior-y: none;
-  animation: hubFadeIn 0.34s var(--ease-apple) both;
-  transition: background-color 0.3s var(--ease-apple), color 0.3s var(--ease-apple);
+  animation: hubFadeIn 0.28s var(--ease-apple) both;
 }
 
 .font-display {
@@ -89,9 +105,8 @@ body {
 .surface-footer {
   background: var(--glass-bg);
   border-top: 1px solid var(--hairline);
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  transition: background-color 0.3s ease, border-color 0.3s ease;
+  backdrop-filter: saturate(160%) blur(14px);
+  -webkit-backdrop-filter: saturate(160%) blur(14px);
 }
 
 .btn-primary {
@@ -124,10 +139,9 @@ body {
 /* Sticky Translucent Header */
 .glass-header {
   background: var(--glass-bg);
-  backdrop-filter: saturate(180%) blur(24px);
-  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  backdrop-filter: saturate(160%) blur(16px);
+  -webkit-backdrop-filter: saturate(160%) blur(16px);
   border-bottom: 1px solid var(--hairline);
-  transition: background-color 0.3s ease, border-color 0.3s ease;
 }
 
 /* App Icon Logo Shadow */
@@ -202,8 +216,8 @@ html[data-theme="dark"] .app-logo-mark {
 /* Mobile Floating Bottom Island Nav */
 .mobile-dock {
   background: var(--dock-bg);
-  backdrop-filter: saturate(180%) blur(24px);
-  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  backdrop-filter: saturate(160%) blur(16px);
+  -webkit-backdrop-filter: saturate(160%) blur(16px);
   border: 1px solid var(--hairline);
   box-shadow: var(--shadow-dock);
 }
@@ -220,22 +234,20 @@ html[data-theme="dark"] .app-logo-mark {
   display: inline-block;
   transform: translate3d(0, 112%, 0);
   opacity: 0;
-  animation: mbSplitRise 0.56s var(--ease-apple) both;
-  will-change: transform, opacity;
+  animation: mbSplitRise 0.52s var(--ease-apple) both;
 }
 @keyframes mbSplitRise {
   0% { transform: translate3d(0, 112%, 0); opacity: 0; }
   100% { transform: translate3d(0, 0, 0); opacity: 1; }
 }
 [data-magnet] {
-  transition: transform 0.36s var(--ease-spring), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.22s ease;
-  will-change: transform;
+  transition: transform 0.34s var(--ease-spring), background-color 0.2s ease, border-color 0.2s ease;
 }
 [data-magnet].mb-magnet-active {
   transition: transform 0.08s ease-out, background-color 0.2s ease, border-color 0.2s ease;
 }
 
-/* ==================== VIEW 1: ARTWORK-FIRST STACK PLATE DECK ==================== */
+/* ==================== VIEW 1: ARTWORK-FIRST STACK PLATE DECK (GPU-ONLY) ==================== */
 .plate-stack-wrap {
   position: relative;
   width: 100%;
@@ -268,16 +280,13 @@ html[data-theme="dark"] .app-logo-mark {
   background: var(--surface-muted);
   border: 1px solid var(--hairline);
   box-shadow: var(--shadow-plate);
-  transition:
-    transform 0.54s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.42s var(--ease-apple),
-    filter 0.42s var(--ease-apple),
-    box-shadow 0.42s var(--ease-apple);
+  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.38s var(--ease-apple);
   transform-origin: center 65%;
   will-change: transform, opacity;
   user-select: none;
   -webkit-user-select: none;
   touch-action: pan-y;
+  contain: layout paint;
 }
 .plate-card[data-stack-pos="0"] {
   z-index: 30;
@@ -293,27 +302,25 @@ html[data-theme="dark"] .app-logo-mark {
   box-shadow: var(--shadow-plate-drag);
 }
 .plate-card[data-stack-pos="0"].is-flinging-left {
-  transition: transform 0.26s cubic-bezier(0.4, 0, 1, 1), opacity 0.22s ease;
+  transition: transform 0.24s cubic-bezier(0.4, 0, 1, 1), opacity 0.2s ease;
   transform: translate3d(-112%, -10px, 0) rotate(-9deg) scale(0.95);
   opacity: 0;
 }
 .plate-card[data-stack-pos="0"].is-flinging-right {
-  transition: transform 0.26s cubic-bezier(0.4, 0, 1, 1), opacity 0.22s ease;
+  transition: transform 0.24s cubic-bezier(0.4, 0, 1, 1), opacity 0.2s ease;
   transform: translate3d(112%, -10px, 0) rotate(9deg) scale(0.95);
   opacity: 0;
 }
 .plate-card[data-stack-pos="1"] {
   z-index: 20;
   transform: translate3d(10px, 8px, 0) scale(0.972) rotate(1.1deg);
-  opacity: 0.82;
-  filter: brightness(0.94);
+  opacity: 0.78;
   cursor: pointer;
 }
 .plate-card[data-stack-pos="2"] {
   z-index: 10;
   transform: translate3d(19px, 16px, 0) scale(0.944) rotate(2.1deg);
-  opacity: 0.5;
-  filter: brightness(0.88);
+  opacity: 0.44;
   pointer-events: none;
 }
 .plate-card[data-stack-pos="hidden"] {
@@ -322,19 +329,10 @@ html[data-theme="dark"] .app-logo-mark {
   opacity: 0;
   pointer-events: none;
 }
-html[data-theme="dark"] .plate-card[data-stack-pos="1"] {
-  filter: brightness(0.76);
-}
-html[data-theme="dark"] .plate-card[data-stack-pos="2"] {
-  filter: brightness(0.58);
-}
 @media (hover: hover) and (pointer: fine) {
   .plate-card[data-stack-pos="1"]:hover {
     transform: translate3d(14px, 6px, 0) scale(0.978) rotate(1.45deg);
-    opacity: 0.92;
-  }
-  .plate-card[data-stack-pos="0"]:hover .stage-img.is-aerial {
-    filter: grayscale(62%) contrast(1.06) brightness(1);
+    opacity: 0.9;
   }
 }
 
@@ -345,7 +343,6 @@ html[data-theme="dark"] .plate-card[data-stack-pos="2"] {
   display: block;
   pointer-events: none;
   -webkit-user-drag: none;
-  transition: transform 0.56s var(--ease-apple), filter 0.42s ease;
 }
 .stage-img.is-aerial {
   filter: grayscale(100%) contrast(1.06) brightness(0.98);
@@ -667,26 +664,58 @@ html[data-theme="dark"] .plate-card[data-stack-pos="2"] {
   width: 100%;
 }
 
-/* ==================== BESPOKE FULL-SCREEN VIEW ENTRANCE ANIMATIONS ==================== */
-@keyframes viewEnterRight {
-  from { opacity: 0; transform: translate3d(24px, 0, 0) scale(0.988); }
-  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+/* ==================== PERSISTENT 3-PANE GPU CROSS-GLIDE ENGINE ==================== */
+#viewStage {
+  position: relative;
 }
-@keyframes viewEnterLeft {
-  from { opacity: 0; transform: translate3d(-24px, 0, 0) scale(0.988); }
-  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+.view-pane {
+  width: 100%;
+  will-change: transform, opacity;
+  transition:
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0.32s linear;
 }
-@keyframes viewEnterDepth {
-  from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.98); }
-  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+.view-pane.is-active {
+  position: relative;
+  z-index: 2;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0) scale(1);
 }
-.view-enter-right { animation: viewEnterRight 0.44s var(--ease-apple) both; }
-.view-enter-left { animation: viewEnterLeft 0.44s var(--ease-apple) both; }
-.view-enter-depth { animation: viewEnterDepth 0.46s var(--ease-apple) both; }
+.view-pane.is-left {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(-30px, 0, 0) scale(0.982);
+}
+.view-pane.is-right {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(30px, 0, 0) scale(0.982);
+}
+.view-pane.is-no-transition {
+  transition: none !important;
+}
 
 body.is-leaving {
   opacity: 0;
-  transition: opacity 0.18s var(--ease-apple);
+  transform: scale(0.992);
+  transition: opacity 0.16s var(--ease-apple), transform 0.16s var(--ease-apple);
 }
 
 /* Modals */

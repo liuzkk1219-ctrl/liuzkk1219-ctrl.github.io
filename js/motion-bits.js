@@ -59,32 +59,34 @@
       el.textContent = finalStr;
       return;
     }
-    if (el._mbDecryptTimer) clearInterval(el._mbDecryptTimer);
+    if (el._mbDecryptRaf) cancelAnimationFrame(el._mbDecryptRaf);
 
     const chars = Array.from(finalStr);
     const keepStatic = (c) => /[\s·/°•\-—|:，。,.]/.test(c);
-    let revealed = 0;
+    const totalTicks = Math.max(8, Math.min(18, chars.length * 2));
     let tick = 0;
-    const totalTicks = Math.max(10, Math.min(22, chars.length * 2));
+    let lastTime = 0;
 
-    el._mbDecryptTimer = setInterval(() => {
-      tick++;
-      revealed = Math.floor((tick / totalTicks) * chars.length);
-      let out = "";
-      for (let i = 0; i < chars.length; i++) {
-        if (i < revealed || keepStatic(chars[i])) {
-          out += chars[i];
-        } else {
-          out += GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+    function step(now) {
+      if (now - lastTime >= 32) {
+        lastTime = now;
+        tick++;
+        const revealed = Math.floor((tick / totalTicks) * chars.length);
+        let out = "";
+        for (let i = 0; i < chars.length; i++) {
+          if (i < revealed || keepStatic(chars[i])) out += chars[i];
+          else out += GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+        }
+        el.textContent = out;
+        if (tick >= totalTicks) {
+          el._mbDecryptRaf = null;
+          el.textContent = finalStr;
+          return;
         }
       }
-      el.textContent = out;
-      if (tick >= totalTicks) {
-        clearInterval(el._mbDecryptTimer);
-        el._mbDecryptTimer = null;
-        el.textContent = finalStr;
-      }
-    }, 26);
+      el._mbDecryptRaf = requestAnimationFrame(step);
+    }
+    el._mbDecryptRaf = requestAnimationFrame(step);
   }
 
   function decryptText(root) {
@@ -109,23 +111,36 @@
       el.dataset.magnetBound = "1";
       const strength = Number(el.dataset.magnetStrength || 0.2);
       const maxShift = Number(el.dataset.magnetMax || 5.5);
+      let rect = null;
+      let raf = null;
+      let mx = 0, my = 0;
 
-      el.addEventListener("pointermove", (e) => {
-        const r = el.getBoundingClientRect();
-        if (!r.width || !r.height) return;
-        const dx = Math.max(-maxShift, Math.min(maxShift, (e.clientX - (r.left + r.width / 2)) * strength));
-        const dy = Math.max(-maxShift, Math.min(maxShift, (e.clientY - (r.top + r.height / 2)) * strength));
-        el.classList.add("mb-magnet-active");
-        el.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+      el.addEventListener("pointerenter", () => {
+        rect = el.getBoundingClientRect();
       });
+      el.addEventListener("pointermove", (e) => {
+        if (!rect) rect = el.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        mx = Math.max(-maxShift, Math.min(maxShift, (e.clientX - (rect.left + rect.width / 2)) * strength));
+        my = Math.max(-maxShift, Math.min(maxShift, (e.clientY - (rect.top + rect.height / 2)) * strength));
+        if (!raf) {
+          raf = requestAnimationFrame(() => {
+            raf = null;
+            el.classList.add("mb-magnet-active");
+            el.style.transform = `translate3d(${mx.toFixed(1)}px, ${my.toFixed(1)}px, 0)`;
+          });
+        }
+      }, { passive: true });
       el.addEventListener("pointerleave", () => {
+        rect = null;
+        if (raf) { cancelAnimationFrame(raf); raf = null; }
         el.classList.remove("mb-magnet-active");
         el.style.transform = "";
       });
     });
   }
 
-  // ==================== 4. CLICK SPARK (Architectural Monochrome Ticks) ====================
+  // ==================== 4. CLICK SPARK (O(1) Zero-Reflow Architectural Ticks) ====================
   let sparkInited = false;
   function initClickSpark() {
     if (sparkInited || reducedMotion()) return;
@@ -152,21 +167,10 @@
     let rafId = null;
 
     function detectDarkSurface(target) {
-      let node = target;
-      while (node && node !== document.body && node !== document.documentElement) {
-        if (node.classList && (node.classList.contains("id-card-front") || node.id === "dzLightbox")) {
-          if (node.id === "dzLightbox" && node.classList.contains("wall-light")) return false;
-          return true;
-        }
-        const bg = window.getComputedStyle(node).backgroundColor;
-        if (bg && bg !== "rgba(0, 0, 0, 0)" && bg !== "transparent") {
-          const m = bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
-          if (m) {
-            const lum = (Number(m[1]) * 299 + Number(m[2]) * 587 + Number(m[3]) * 114) / 1000;
-            return lum < 110;
-          }
-        }
-        node = node.parentElement;
+      if (target && target.closest) {
+        if (target.closest(".id-card-back, .stock-light, #dzLightbox.wall-light")) return false;
+        if (target.closest(".id-card-front, .stock-dark, #dzLightbox")) return true;
+        if (target.closest(".btn-primary")) return document.documentElement.dataset.theme !== "dark";
       }
       return document.documentElement.dataset.theme === "dark";
     }

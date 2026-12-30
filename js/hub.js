@@ -524,28 +524,42 @@
     }
 
     let startX = 0, startY = 0, swiped = false;
+    let tiltRect = null, tiltRaf = null, tiltPx = 0.5, tiltPy = 0.5;
+    const glares = tiltEl.querySelectorAll(".id-card-glare");
+
     function applyTilt(clientX, clientY) {
-      const r = tiltEl.getBoundingClientRect();
-      if (!r.width || !r.height) return;
-      const px = (clientX - r.left) / r.width;
-      const py = (clientY - r.top) / r.height;
-      tiltEl.classList.add("is-tilting");
-      tiltEl.style.transform = `rotateX(${((0.5 - py) * 10).toFixed(2)}deg) rotateY(${((px - 0.5) * 12).toFixed(2)}deg)`;
-      tiltEl.querySelectorAll(".id-card-glare").forEach(g => {
-        g.style.setProperty("--gx", (px * 100).toFixed(1) + "%");
-        g.style.setProperty("--gy", (py * 100).toFixed(1) + "%");
-      });
+      if (!tiltRect) tiltRect = tiltEl.getBoundingClientRect();
+      if (!tiltRect.width || !tiltRect.height) return;
+      tiltPx = Math.max(0, Math.min(1, (clientX - tiltRect.left) / tiltRect.width));
+      tiltPy = Math.max(0, Math.min(1, (clientY - tiltRect.top) / tiltRect.height));
+      if (!tiltRaf) {
+        tiltRaf = requestAnimationFrame(() => {
+          tiltRaf = null;
+          tiltEl.classList.add("is-tilting");
+          tiltEl.style.transform = `rotateX(${((0.5 - tiltPy) * 9).toFixed(2)}deg) rotateY(${((tiltPx - 0.5) * 11).toFixed(2)}deg)`;
+          const gx = (tiltPx * 100).toFixed(1) + "%";
+          const gy = (tiltPy * 100).toFixed(1) + "%";
+          glares.forEach(g => {
+            g.style.setProperty("--gx", gx);
+            g.style.setProperty("--gy", gy);
+          });
+        });
+      }
     }
     function resetTilt() {
+      tiltRect = null;
+      if (tiltRaf) { cancelAnimationFrame(tiltRaf); tiltRaf = null; }
       tiltEl.classList.remove("is-tilting");
       tiltEl.style.transform = "rotateX(0deg) rotateY(0deg)";
     }
 
+    flipper.addEventListener("pointerenter", () => { tiltRect = tiltEl.getBoundingClientRect(); });
     flipper.addEventListener("pointermove", (e) => {
       if (e.pointerType === "mouse" || e.buttons > 0) applyTilt(e.clientX, e.clientY);
-    });
+    }, { passive: true });
     flipper.addEventListener("pointerleave", resetTilt);
     flipper.addEventListener("pointerdown", (e) => {
+      tiltRect = tiltEl.getBoundingClientRect();
       startX = e.clientX;
       startY = e.clientY;
       swiped = false;
@@ -553,10 +567,6 @@
     function toggleFlip() {
       state.cardFlipped = !state.cardFlipped;
       flipper.classList.toggle("is-flipped", state.cardFlipped);
-      if (state.cardFlipped && window.MotionBits && window.MotionBits.decryptText) {
-        const back = flipper.querySelector(".id-card-back");
-        if (back) setTimeout(() => window.MotionBits.decryptText(back), 180);
-      }
     }
 
     flipper.addEventListener("pointerup", (e) => {
@@ -582,37 +592,46 @@
     });
   }
 
-  // ==================== MASTER VIEW ROUTER ====================
-  function renderView() {
+  // ==================== PERSISTENT 3-PANE GPU VIEW ROUTER (ZERO DOM REBUILD) ====================
+  function syncPanePositions(instant) {
+    const activeIdx = VIEWS.indexOf(state.view);
+    VIEWS.forEach((v, idx) => {
+      const pane = document.getElementById(`pane-${v}`);
+      if (!pane) return;
+      if (instant) pane.classList.add("is-no-transition");
+      pane.classList.toggle("is-active", idx === activeIdx);
+      pane.classList.toggle("is-left", idx < activeIdx);
+      pane.classList.toggle("is-right", idx > activeIdx);
+      pane.setAttribute("aria-hidden", idx === activeIdx ? "false" : "true");
+      if (instant) {
+        void pane.offsetWidth;
+        pane.classList.remove("is-no-transition");
+      }
+    });
+    syncAllNavs();
+  }
+
+  function mountAllViews() {
     const stage = document.getElementById("viewStage");
     if (!stage) return;
-
-    const prevIdx = VIEWS.indexOf(state.prevView);
-    const nextIdx = VIEWS.indexOf(state.view);
-    const animClass = state.prevView === state.view
-      ? "view-enter-depth"
-      : (nextIdx > prevIdx ? "view-enter-right" : "view-enter-left");
-
-    if (state.view === "gallery") {
-      stage.innerHTML = renderGalleryView(animClass);
-      bindExhibitionInteractions();
-    } else if (state.view === "index") {
-      stage.innerHTML = renderIndexView(animClass);
-    } else {
-      stage.innerHTML = renderMeView(animClass);
-      bindMeCardInteractions();
-    }
+    stage.innerHTML = `
+      <div id="pane-gallery" class="view-pane is-active">${renderGalleryView("")}</div>
+      <div id="pane-index" class="view-pane is-right" aria-hidden="true">${renderIndexView("")}</div>
+      <div id="pane-me" class="view-pane is-right" aria-hidden="true">${renderMeView("")}</div>
+    `;
+    bindExhibitionInteractions();
+    bindMeCardInteractions();
+    syncPanePositions(true);
     if (window.MotionBits && window.MotionBits.hydrate) {
       window.MotionBits.hydrate(stage);
     }
-    syncAllNavs();
   }
 
   function switchView(nextView) {
     if (!VIEWS.includes(nextView) || nextView === state.view) return;
     state.prevView = state.view;
     state.view = nextView;
-    renderView();
+    syncPanePositions(false);
   }
 
   // ==================== SPOTLIGHT SEARCH (Cmd+K) ====================
@@ -946,9 +965,15 @@
     document.addEventListener("click", (e) => {
       const link = e.target.closest('a[href^="./gallery.html"]');
       if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.defaultPrevented) return;
+      if (window.CSS && CSS.supports && CSS.supports("view-transition-name: root")) return;
       e.preventDefault();
       document.body.classList.add("is-leaving");
-      setTimeout(() => { window.location.href = link.href; }, 160);
+      setTimeout(() => { window.location.href = link.href; }, 130);
+    });
+
+    window.addEventListener("pageshow", () => {
+      document.body.classList.remove("is-leaving");
+      syncAllNavs();
     });
 
     document.addEventListener("pointerdown", (e) => {
@@ -963,7 +988,7 @@
     window.addEventListener("resize", () => {
       syncSegSlider("desktopSegWrap", "desktopSegSlider");
       syncSegSlider("mobileSegWrap", "mobileSegSlider");
-    });
+    }, { passive: true });
   }
 
   function boot() {
@@ -971,7 +996,7 @@
     const footerAuthor = document.getElementById("footerAuthor");
     if (hdrName && author.name) hdrName.textContent = author.name;
     if (footerAuthor && author.name) footerAuthor.textContent = `K · ${author.name}`;
-    renderView();
+    mountAllViews();
     initSpotlightSearch();
     initShareCardSheet();
     initEvents();

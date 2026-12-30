@@ -397,6 +397,20 @@
     });
   }
 
+  // Symmetric smooth return to hub on browsers without MPA View Transitions + bfcache restore
+  document.addEventListener("click", (e) => {
+    const link = e.target.closest('a[href="./"]');
+    if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.defaultPrevented) return;
+    if (window.CSS && CSS.supports && CSS.supports("view-transition-name: root")) return;
+    e.preventDefault();
+    document.body.classList.add("is-leaving");
+    setTimeout(() => { window.location.href = link.href; }, 130);
+  });
+
+  window.addEventListener("pageshow", () => {
+    document.body.classList.remove("is-leaving");
+  });
+
   // Auto-open board if hash like #board-01 is present
   const hashId = (window.location.hash || "").replace(/^#/, "");
   if (hashId) {
