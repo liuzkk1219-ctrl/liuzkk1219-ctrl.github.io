@@ -38,3 +38,51 @@ html[data-theme="dark"] { --ink-muted:#94949b; }
   [data-magnet]{transform:none!important;}
 }
 
+
+/* R220: editorial hierarchy — quiet controls, artwork-led content. */
+.k-project-gallery{gap:clamp(24px,3.2vw,42px)}
+.k-project-select{gap:24px;border-bottom:1px solid var(--hairline);align-items:stretch}
+.k-project-tab,.k-project-tab.active{border:0;background:transparent;box-shadow:none;color:var(--ink-secondary);border-radius:0;position:relative;padding:10px 2px 13px;justify-content:flex-start}
+.k-project-tab.active{color:var(--ink);font-weight:650}
+.k-project-tab.active:after{content:"";position:absolute;height:2px;border-radius:2px;left:0;right:0;bottom:-1px;background:var(--ink)}
+.k-project-num{color:var(--ink-muted)}
+.k-work-meta{flex-wrap:wrap;row-gap:4px}
+.k-work-title h1{font-size:clamp(40px,4.4vw,58px);letter-spacing:-.04em;line-height:1.1;text-wrap:balance}
+.k-work-title-detail{display:block;font-size:.48em;font-weight:500;letter-spacing:-.025em;margin-top:8px;color:var(--ink-secondary);line-height:1.3}
+.k-work-title p{max-width:31em;font-size:15px;line-height:1.75}
+.k-work-art .plate-card{border-radius:14px;box-shadow:0 8px 24px -18px rgba(0,0,0,.18);will-change:auto}
+.k-work-art .plate-card.is-dragging{will-change:transform}
+.k-work-art .plate-card:only-of-type{box-shadow:none}
+.k-work-actions a{min-height:44px}
+.view-pane{will-change:auto;transition-duration:.3s,.24s,.24s}
+.view-pane.is-left{transform:translate3d(-12px,0,0)}
+.view-pane.is-right{transform:translate3d(12px,0,0)}
+#closeSearchBtn,#closeShareBtn{min-height:44px;min-width:44px}
+#shareBackdrop .share-theme-btn,#shareBackdrop #downloadCardBtn,#shareBackdrop #copyWechatTextBtn,#shareBackdrop #copyHubUrlBtn{min-height:44px}
+#searchBackdrop.is-closed{visibility:hidden}
+#searchBackdrop:not(.is-closed){visibility:visible}
+@media(max-width:1023px){
+  .k-project-gallery{gap:20px}
+  #pane-gallery #k-selected-work{display:grid;gap:17px}
+  #pane-gallery .k-work-copy{display:contents}
+  .k-work-meta{order:0}
+  .k-work-title{order:1}
+  .k-work-art{order:2;min-width:0}
+  .k-work-slides{order:3;gap:18px}
+  .k-work-actions{order:4;gap:10px}
+  #pane-gallery #k-selected-work .k-work-title h1{font-size:clamp(31px,7.3vw,46px)}
+  .k-work-title-detail{font-size:.57em;margin-top:5px}
+  .k-work-title p{font-size:14px;line-height:1.65}
+  .k-work-art .plate-stack{aspect-ratio:16/10}
+  .k-work-art .plate-stack:has(.plate-card:only-of-type){aspect-ratio:16/10}
+  .k-project-select{display:flex;gap:25px}
+}
+@media(max-width:767px){
+  main{padding-bottom:calc(104px + env(safe-area-inset-bottom))!important;justify-content:flex-start!important}
+  #viewStage{justify-content:flex-start!important}
+  nav[aria-label="移动端主导航"]{bottom:max(16px,env(safe-area-inset-bottom))}
+  .k-work-actions a{flex:1 1 auto;max-width:100%;justify-content:center}
+  .k-project-tab,.k-project-tab.active{padding-inline:3px;min-height:44px}
+  .k-work-art .plate-card{border-radius:12px}
+}
+@media(prefers-reduced-motion:reduce){.view-pane.is-left,.view-pane.is-right{transform:none}.view-pane,.plate-card{transition:none!important}}
