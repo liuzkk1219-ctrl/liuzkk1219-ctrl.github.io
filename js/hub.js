@@ -936,14 +936,29 @@
       syncFolioState();
     };
 
+    let shareReturnFocus = null;
+    backdrop.inert = true;
+    backdrop.setAttribute("aria-hidden", "true");
     const openShare = () => {
+      shareReturnFocus = document.activeElement instanceof HTMLElement && document.activeElement.tabIndex >= 0 && !backdrop.contains(document.activeElement)
+        ? document.activeElement : openBtn;
       isFolioOpen = false;
       if (pngPreviewWrap) { pngPreviewWrap.classList.add("hidden"); pngPreviewWrap.classList.remove("flex"); }
       syncFolioState();
+      backdrop.inert = false;
+      backdrop.setAttribute("aria-hidden", "false");
       backdrop.classList.remove("is-closed");
+      closeBtn?.focus({preventScroll:true});
       renderAppleCardPng(cardTheme);
     };
-    const closeShare = () => backdrop.classList.add("is-closed");
+    const closeShare = () => {
+      backdrop.classList.add("is-closed");
+      const target = shareReturnFocus?.isConnected && shareReturnFocus.getClientRects().length ? shareReturnFocus : openBtn;
+      target?.focus({preventScroll:true});
+      backdrop.inert = true;
+      backdrop.setAttribute("aria-hidden", "true");
+      shareReturnFocus = null;
+    };
 
     openBtn.addEventListener("click", openShare);
     if (closeBtn) closeBtn.addEventListener("click", closeShare);
@@ -955,7 +970,20 @@
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleFolio(); }
     });
     backdrop.addEventListener("click", (e) => { if (e.target === backdrop) closeShare(); });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !backdrop.classList.contains("is-closed")) closeShare(); });
+    document.addEventListener("keydown", (e) => {
+      if (backdrop.classList.contains("is-closed")) return;
+      if (e.key === "Escape") { e.preventDefault(); closeShare(); return; }
+      if (e.key !== "Tab") return;
+      const controls = [...backdrop.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),[tabindex]:not([tabindex="-1"])')]
+        .filter(el => el.tabIndex >= 0 && el.getClientRects().length && getComputedStyle(el).visibility !== "hidden");
+      if (!controls.length) { e.preventDefault(); return; }
+      const first = controls[0], last = controls[controls.length - 1];
+      if (e.shiftKey && (document.activeElement === first || !backdrop.contains(document.activeElement))) {
+        e.preventDefault(); last.focus();
+      } else if (!e.shiftKey && (document.activeElement === last || !backdrop.contains(document.activeElement))) {
+        e.preventDefault(); first.focus();
+      }
+    });
 
     document.querySelectorAll(".share-theme-btn").forEach(btn => {
       btn.addEventListener("click", () => {
