@@ -353,8 +353,8 @@
         ` : ""}
       <div id="k-selected-work" role="tabpanel" aria-labelledby="k-project-tab-${state.activeProjectIdx}" class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 xl:gap-14 items-center ${animClass}">
         <!-- Editorial Column (Second on Mobile so Artwork Leads Visually, First on Desktop) -->
-        <div class="order-2 lg:order-1 lg:col-span-5 xl:col-span-4 flex flex-col justify-center space-y-5 lg:pr-2">
-          <div class="flex items-center gap-2.5 text-[11px] font-mono-num tracking-[0.08em] ink-muted">
+        <div class="k-work-copy order-2 lg:order-1 lg:col-span-5 xl:col-span-4 flex flex-col justify-center space-y-5 lg:pr-2">
+          <div class="k-work-meta flex items-center gap-2.5 text-[11px] font-mono-num tracking-[0.08em] ink-muted">
             <span class="ink-primary font-semibold">${esc(p.folio || "01")}</span>
             <span class="opacity-35">·</span>
             <span>${esc(p.year)}</span>
@@ -362,13 +362,13 @@
             <span>${esc(p.location || "")}</span>
           </div>
 
-          <div class="space-y-3">
-            <h1 class="font-display text-[32px] sm:text-[44px] xl:text-[52px] font-bold ink-primary leading-[1.12]">${esc(p.title)}</h1>
+          <div class="k-work-title space-y-3">
+            <h1 aria-label="${esc(p.title)}" class="font-display font-bold ink-primary leading-[1.12]">${esc(p.title.split(" · ")[0])}${p.title.includes(" · ") ? `<span class="k-work-title-detail">${esc(p.title.split(" · ").slice(1).join(" · "))}</span>` : ""}</h1>
             <p class="text-[14px] sm:text-[15px] ink-secondary leading-[1.72] max-w-sm">${esc(p.subtitle)}</p>
           </div>
 
           ${slides.length > 1 ? `
-            <div class="flex flex-wrap items-center gap-5 pt-1 hairline-b" role="tablist" aria-label="切换预览图版">
+            <div class="k-work-slides flex flex-wrap items-center gap-5 pt-1 hairline-b" role="tablist" aria-label="切换预览图版">
               ${slides.map((s, si) => `
                 <button type="button" data-slide-idx="${si}" class="plate-tab ${si === state.activeSlideIdx ? "active" : ""}" role="tab" aria-selected="${si === state.activeSlideIdx ? "true" : "false"}" tabindex="${si === state.activeSlideIdx ? 0 : -1}">
                   <span class="font-mono-num text-[10px] opacity-55">0${si + 1}</span>
@@ -378,7 +378,7 @@
             </div>
           ` : ""}
 
-          <div class="pt-1 flex flex-wrap items-center gap-3">
+          <div class="k-work-actions pt-1 flex flex-wrap items-center gap-3">
             ${drawingCount > 0 ? `
               <a href="${galleryUrl}" data-magnet class="pressable btn-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-[13px] font-medium">
                 <span>设计图纸画廊</span>
@@ -393,7 +393,7 @@
         </div>
 
         <!-- Artwork-First Pure Plate Stack (Zero Overlaid Badges) -->
-        <div class="order-1 lg:order-2 lg:col-span-7 xl:col-span-8">
+        <div class="k-work-art order-1 lg:order-2 lg:col-span-7 xl:col-span-8">
           <div class="plate-stack-wrap">
             <div id="plateStack" class="plate-stack" aria-label="${esc(p.title)} 图版牌堆">
               ${slides.map((s, si) => {
@@ -411,7 +411,7 @@
 
           <div class="mt-2.5 pr-4 flex items-center justify-between text-[11px] font-mono-num ink-muted">
             <span id="stagePlateCaption" class="tracking-[0.04em]">${esc(activeSlide.label)}</span>
-            <span id="stagePlateCounter">${String(state.activeSlideIdx + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}</span>
+            ${total > 1 ? `<span id="stagePlateCounter">${String(state.activeSlideIdx + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}</span>` : ""}
           </div>
         </div>
       </div>
