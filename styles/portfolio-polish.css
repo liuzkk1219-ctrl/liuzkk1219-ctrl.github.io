@@ -1,0 +1,40 @@
+/* K R204: only portfolio home, existing palette and assets unchanged. */
+:root { --ink-muted:#68686e; }
+html[data-theme="dark"] { --ink-muted:#94949b; }
+.k-project-gallery{display:grid;gap:clamp(20px,3vw,36px);}
+.k-project-select{display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
+.k-project-tab{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:9px 16px;border-radius:9999px;color:var(--ink-secondary);background:var(--surface-subtle);border:1px solid var(--hairline);font-size:13px;font-weight:600;cursor:pointer;}
+.k-project-tab.active{background:var(--accent-bg);color:var(--accent-fg);border-color:var(--accent-bg);box-shadow:0 6px 16px -10px rgba(0,0,0,.28);}
+.k-project-num{font-size:11px;}
+.plate-tab{min-height:44px;}
+.plate-card[data-stack-pos="0"]{cursor:pointer;}
+.plate-card[data-stack-pos="0"] img.object-top{object-fit:contain;object-position:center;}
+#pane-gallery .stage-img:not(.is-aerial){filter:none;}
+#pane-gallery .plate-card:only-of-type{box-shadow:var(--shadow-plate);}
+#pane-gallery .plate-stack-wrap:has(.plate-card:only-of-type){padding:0;}
+#pane-gallery .plate-stack:has(.plate-card:only-of-type){aspect-ratio:16/9;height:auto;min-height:0;max-height:none;}
+#pane-gallery a.btn-primary,#pane-gallery a.btn-ghost,#pane-index a.btn-primary,#pane-index a.btn-muted{min-height:44px;display:inline-flex;align-items:center;justify-content:center;}
+#pane-index .dossier-row h2{overflow-wrap:anywhere;}
+#pane-index .dossier-row p.truncate{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.55;}
+#pane-index .dossier-row [data-dossier-toggle]{min-height:64px;}
+#searchResults a{min-height:44px;}
+#desktopSegWrap .seg-btn,#mobileSegWrap .seg-btn{min-height:44px;}
+#themeToggleBtn,#openSearchBtn,#shareHubBtn{min-width:44px;min-height:44px;}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;}
+@media(max-width:767px){
+  .k-project-gallery{gap:16px;}
+  .k-project-select{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  .k-project-tab{padding:8px;min-width:0;text-align:center;}
+  .k-project-tab span:last-child{overflow-wrap:anywhere;}
+  #pane-gallery .plate-stack-wrap{padding-right:8px;padding-bottom:7px;}
+  #pane-gallery .plate-stack{aspect-ratio:16/10;}
+  #pane-gallery .plate-stack:has(.plate-card:only-of-type){aspect-ratio:16/9;}
+  #pane-gallery #k-selected-work{gap:20px;}
+  #pane-gallery #k-selected-work h1{font-size:clamp(26px,7vw,34px);}
+  #mobileSegWrap .seg-btn{padding-inline:16px;}
+}
+@media(prefers-reduced-motion:reduce){
+  .plate-card,.stage-img,.k-project-tab,.view-pane{transition:none!important;}
+  [data-magnet]{transform:none!important;}
+}
+

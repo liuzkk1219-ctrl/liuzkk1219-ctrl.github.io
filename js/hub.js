@@ -19,6 +19,48 @@
     cardFlipped: false
   };
 
+  // R204: stable shareable project selection; bare-home returns can restore this tab's project.
+  function readLocation() {
+    const u = new URL(window.location.href);
+    const explicit = u.searchParams.get("project");
+    let remembered = null;
+    try { remembered = sessionStorage.getItem("k_gallery_project"); } catch (_) {}
+    const project = explicit || remembered;
+    const projectIdx = projects.findIndex(p => p.id === project);
+    const view = u.hash.slice(1);
+    return { projectIdx: projectIdx < 0 ? 0 : projectIdx, view: VIEWS.includes(view) ? view : "gallery" };
+  }
+  function storeLocation(push) {
+    const p = projects[state.activeProjectIdx];
+    if (!p) return;
+    try { sessionStorage.setItem("k_gallery_project", p.id); } catch (_) {}
+    const u = new URL(window.location.href);
+    u.searchParams.set("project", p.id);
+    u.hash = state.view;
+    if (u.href !== window.location.href) history[push ? "pushState" : "replaceState"](null, "", u.href);
+  }
+  function activateProject(next, focus, push) {
+    if (!projects[next] || state.activeProjectIdx === next) return;
+    state.activeProjectIdx = next;
+    state.activeSlideIdx = 0;
+    const pane = document.getElementById("pane-gallery");
+    if (pane) {
+      pane.innerHTML = renderGalleryView("");
+      bindExhibitionInteractions();
+      if (focus) pane.querySelector('[data-project-idx="' + next + '"]')?.focus({ preventScroll: true });
+    }
+    if (push) storeLocation(true);
+  }
+  function syncDossier() {
+    document.querySelectorAll(".dossier-row").forEach(row => {
+      const on = row.dataset.dossierId === state.openDossierId;
+      row.classList.toggle("is-open", on);
+      const btn = row.querySelector("[data-dossier-toggle]");
+      const drawer = row.querySelector(".dossier-drawer");
+      if (btn) btn.setAttribute("aria-expanded", String(on));
+      if (drawer) { drawer.inert = !on; drawer.setAttribute("aria-hidden", String(!on)); }
+    });
+  }
   function esc(str) {
     return String(str || "")
       .replace(/&/g, "&amp;")
@@ -67,7 +109,7 @@
       slides.push({
         label: p.coverLabel || "实景航拍",
         src: p.cover,
-        isAerial: true,
+        isAerial: (p.coverLabel || "实景航拍") === "实景航拍",
         href: (p.drawings || []).length ? `./gallery.html?project=${encodeURIComponent(p.id)}` : p.url
       });
     }
@@ -83,13 +125,14 @@
   }
 
   function preloadSlides() {
-    projects.forEach(p => {
-      getProjectSlides(p).forEach(s => {
+    const p = projects[state.activeProjectIdx];
+    if (p) {
+      getProjectSlides(p).slice(0,2).forEach(s => {
         const img = new Image();
         img.decoding = "async";
         img.src = s.src;
       });
-    });
+    }
   }
 
   function syncSegSlider(wrapId, sliderId) {
@@ -124,6 +167,8 @@
       const rel = (idx - state.activeSlideIdx + total) % total;
       card.classList.remove("is-dragging", "is-flinging-left", "is-flinging-right");
       card.style.transform = "";
+      card.tabIndex = rel === 0 ? 0 : -1;
+      card.setAttribute("aria-hidden", String(rel > 0));
       if (rel === 0) card.dataset.stackPos = "0";
       else if (rel === 1) card.dataset.stackPos = "1";
       else if (rel === 2) card.dataset.stackPos = "2";
@@ -143,6 +188,7 @@
       const act = Number(btn.dataset.slideIdx) === normalized;
       btn.classList.toggle("active", act);
       btn.setAttribute("aria-selected", act ? "true" : "false");
+      btn.tabIndex = act ? 0 : -1;
     });
 
     updateStackPositions(slides);
@@ -152,18 +198,14 @@
     const nextCounter = `${String(normalized + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
     if (captionEl && slides[normalized]) captionEl.textContent = slides[normalized].label;
     if (counterEl) {
-      if (window.MotionBits && window.MotionBits.runDecrypt) {
-        window.MotionBits.runDecrypt(counterEl, nextCounter);
-      } else {
-        counterEl.textContent = nextCounter;
-      }
+      counterEl.textContent = nextCounter;
     }
   }
 
   function bindExhibitionInteractions() {
     const stackEl = document.getElementById("plateStack");
     const loupe = document.getElementById("stageLoupe");
-    if (!stackEl || !loupe) return;
+    if (!stackEl || !loupe || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const p = projects[state.activeProjectIdx] || projects[0];
     const slides = getProjectSlides(p);
@@ -213,6 +255,7 @@
         return;
       }
       if (card.dataset.stackPos !== "0") return;
+      if (slides.length < 2 || e.pointerType === "touch") return;
 
       activeCard = card;
       downX = e.clientX;
@@ -297,36 +340,37 @@
     const galleryUrl = `./gallery.html?project=${encodeURIComponent(p.id)}`;
 
     return `
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 xl:gap-14 items-center ${animClass}">
+      <div class="k-project-gallery">
+        ${projects.length > 1 ? `
+          <nav class="k-project-select" role="tablist" aria-label="切换作品">
+            ${projects.map((project, pi) => `
+              <button type="button" data-project-idx="${pi}" class="k-project-tab ${pi === state.activeProjectIdx ? "active" : ""}" id="k-project-tab-${pi}" role="tab" aria-selected="${pi === state.activeProjectIdx}" tabindex="${pi === state.activeProjectIdx ? 0 : -1}" aria-controls="k-selected-work">
+                <span class="font-mono-num k-project-num">${esc(project.folio)}</span>
+                <span>${esc(project.title.split(" · ")[0])}</span>
+              </button>
+            `).join("")}
+          </nav>
+        ` : ""}
+      <div id="k-selected-work" role="tabpanel" aria-labelledby="k-project-tab-${state.activeProjectIdx}" class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 xl:gap-14 items-center ${animClass}">
         <!-- Editorial Column (Second on Mobile so Artwork Leads Visually, First on Desktop) -->
         <div class="order-2 lg:order-1 lg:col-span-5 xl:col-span-4 flex flex-col justify-center space-y-5 lg:pr-2">
           <div class="flex items-center gap-2.5 text-[11px] font-mono-num tracking-[0.08em] ink-muted">
-            <span class="ink-primary font-semibold" data-decrypt data-decrypt-hover>${esc(p.folio || "01")}</span>
+            <span class="ink-primary font-semibold">${esc(p.folio || "01")}</span>
             <span class="opacity-35">·</span>
-            <span data-decrypt>${esc(p.year)}</span>
+            <span>${esc(p.year)}</span>
             <span class="opacity-35">/</span>
             <span>${esc(p.location || "")}</span>
           </div>
 
-          ${projects.length > 1 ? `
-            <div class="flex flex-wrap items-center gap-3" role="tablist" aria-label="切换作品">
-              ${projects.map((project, pi) => `
-                <button type="button" data-project-idx="${pi}" class="plate-tab ${pi === state.activeProjectIdx ? "active" : ""}" role="tab" aria-selected="${pi === state.activeProjectIdx ? "true" : "false"}">
-                  <span class="font-mono-num text-[10px] opacity-55">${esc(project.folio)}</span>
-                  <span>${esc(project.title.split(" · ")[0])}</span>
-                </button>
-              `).join("")}
-            </div>
-          ` : ""}
           <div class="space-y-3">
-            <h1 class="font-display text-[32px] sm:text-[44px] xl:text-[52px] font-bold ink-primary leading-[1.12]" data-split>${esc(p.title)}</h1>
+            <h1 class="font-display text-[32px] sm:text-[44px] xl:text-[52px] font-bold ink-primary leading-[1.12]">${esc(p.title)}</h1>
             <p class="text-[14px] sm:text-[15px] ink-secondary leading-[1.72] max-w-sm">${esc(p.subtitle)}</p>
           </div>
 
           ${slides.length > 1 ? `
             <div class="flex flex-wrap items-center gap-5 pt-1 hairline-b" role="tablist" aria-label="切换预览图版">
               ${slides.map((s, si) => `
-                <button type="button" data-slide-idx="${si}" class="plate-tab ${si === state.activeSlideIdx ? "active" : ""}" role="tab" aria-selected="${si === state.activeSlideIdx ? "true" : "false"}">
+                <button type="button" data-slide-idx="${si}" class="plate-tab ${si === state.activeSlideIdx ? "active" : ""}" role="tab" aria-selected="${si === state.activeSlideIdx ? "true" : "false"}" tabindex="${si === state.activeSlideIdx ? 0 : -1}">
                   <span class="font-mono-num text-[10px] opacity-55">0${si + 1}</span>
                   <span>${esc(s.label)}</span>
                 </button>
@@ -341,8 +385,8 @@
                 <span class="font-mono-num text-xs opacity-65">${drawingCount}</span>
               </a>
             ` : ""}
-            <a href="${esc(p.url)}" data-magnet class="pressable btn-ghost inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-[13px] font-medium">
-              <span>专题网站</span>
+            <a href="${esc(p.url)}" data-magnet class="pressable ${drawingCount > 0 ? "btn-ghost" : "btn-primary"} inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-[13px] font-medium">
+              <span>进入专题作品</span>
               <span>↗</span>
             </a>
           </div>
@@ -356,8 +400,8 @@
                 const rel = (si - state.activeSlideIdx + total) % total;
                 const pos = rel <= 2 ? String(rel) : "hidden";
                 return `
-                  <a href="${esc(s.href)}" class="plate-card block" data-plate-idx="${si}" data-stack-pos="${pos}" aria-label="${esc(p.title)} - ${esc(s.label)}">
-                    <img src="${esc(s.src)}" alt="${esc(p.title)} - ${esc(s.label)}" class="stage-img ${s.isAerial ? "is-aerial" : "object-top"}" />
+                  <a href="${esc(s.href)}" class="plate-card block" data-plate-idx="${si}" data-stack-pos="${pos}" tabindex="${rel === 0 ? 0 : -1}" aria-hidden="${rel > 0}" aria-label="${esc(p.title)} - ${esc(s.label)}">
+                    <img src="${esc(s.src)}" alt="${esc(p.title)} - ${esc(s.label)}" class="stage-img ${s.isAerial ? "is-aerial" : "object-top"}" loading="${rel === 0 ? "eager" : "lazy"}" decoding="async" />
                   </a>
                 `;
               }).join("")}
@@ -367,9 +411,10 @@
 
           <div class="mt-2.5 pr-4 flex items-center justify-between text-[11px] font-mono-num ink-muted">
             <span id="stagePlateCaption" class="tracking-[0.04em]">${esc(activeSlide.label)}</span>
-            <span id="stagePlateCounter" data-decrypt>${String(state.activeSlideIdx + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}</span>
+            <span id="stagePlateCounter">${String(state.activeSlideIdx + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}</span>
           </div>
         </div>
+      </div>
       </div>
     `;
   }
@@ -384,13 +429,13 @@
           const galleryUrl = `./gallery.html?project=${encodeURIComponent(p.id)}`;
           return `
             <div class="dossier-row ${isOpen ? "is-open" : ""}" data-dossier-id="${esc(p.id)}">
-              <button type="button" data-dossier-toggle="${esc(p.id)}" class="w-full p-5 sm:px-7 sm:py-6 flex items-center justify-between gap-4 text-left cursor-pointer">
+              <button type="button" data-dossier-toggle="${esc(p.id)}" aria-expanded="${isOpen}" aria-controls="dossier-${esc(p.id)}" class="w-full p-5 sm:px-7 sm:py-6 flex items-center justify-between gap-4 text-left cursor-pointer">
                 <div class="flex items-baseline sm:items-center gap-4 sm:gap-6 min-w-0">
-                  <span class="font-mono-num text-sm font-semibold ink-muted shrink-0" data-decrypt>${esc(p.folio || String(idx + 1).padStart(2, "0"))}</span>
+                  <span class="font-mono-num text-sm font-semibold ink-muted shrink-0">${esc(p.folio || String(idx + 1).padStart(2, "0"))}</span>
                   <div class="min-w-0">
                     <div class="flex flex-wrap items-baseline gap-2.5">
-                      <h2 class="font-display text-lg sm:text-2xl font-semibold ink-primary" data-split>${esc(p.title)}</h2>
-                      <span class="font-mono-num text-xs ink-muted" data-decrypt>${esc(p.year)}</span>
+                      <h2 class="font-display text-lg sm:text-2xl font-semibold ink-primary">${esc(p.title)}</h2>
+                      <span class="font-mono-num text-xs ink-muted">${esc(p.year)}</span>
                     </div>
                     <p class="text-xs sm:text-sm ink-muted mt-1 truncate">${esc(p.subtitle)}</p>
                   </div>
@@ -398,11 +443,11 @@
                 <span class="dossier-plus w-8 h-8 rounded-full flex items-center justify-center text-base font-light shrink-0">+</span>
               </button>
 
-              <div class="dossier-drawer">
+              <div class="dossier-drawer" id="dossier-${esc(p.id)}" aria-hidden="${!isOpen}" ${isOpen ? "" : "inert"}>
                 <div class="dossier-drawer-inner">
                   <div class="px-5 sm:px-7 pb-6 pt-4 hairline-t grid grid-cols-1 sm:grid-cols-12 gap-5 items-center">
                     <a href="${esc(drawingCount > 0 ? galleryUrl : p.url)}" class="sm:col-span-5 block rounded-[14px] overflow-hidden aspect-[16/10] group" style="background: var(--surface-muted);">
-                      <img src="${esc(p.cover)}" alt="${esc(p.title)}" class="w-full h-full object-cover grayscale contrast-105 group-hover:scale-105 transition duration-500" />
+                      <img src="${esc(p.cover)}" alt="${esc(p.title)}" class="w-full h-full object-cover ${p.coverLabel === "设计鸟瞰" ? "" : "grayscale contrast-105"}" loading="lazy" decoding="async" />
                     </a>
                     <div class="sm:col-span-7 flex flex-col justify-between gap-4">
                       <div class="space-y-2.5">
@@ -417,7 +462,7 @@
                       </div>
                       <div class="flex flex-wrap items-center gap-2.5">
                         ${drawingCount > 0 ? `<a href="${galleryUrl}" data-magnet class="pressable btn-primary px-4 py-2 rounded-full text-xs font-medium">设计图纸画廊 (${drawingCount})</a>` : ""}
-                        <a href="${esc(p.url)}" data-magnet class="pressable btn-muted px-4 py-2 rounded-full text-xs font-medium">专题网站 ↗</a>
+                        <a href="${esc(p.url)}" data-magnet class="pressable ${drawingCount > 0 ? "btn-muted" : "btn-primary"} px-4 py-2 rounded-full text-xs font-medium">进入专题作品 ↗</a>
                       </div>
                     </div>
                   </div>
@@ -451,12 +496,12 @@
                       <path d="M28 42L64 6M28 42L64 78" stroke="#ffffff" stroke-width="1.1" stroke-dasharray="3 2"/>
                     </svg>
                   </div>
-                  <span class="font-mono-num text-[11px] tracking-[0.16em] text-white/40" data-decrypt>2026</span>
+                  <span class="font-mono-num text-[11px] tracking-[0.16em] text-white/40">2026</span>
                 </div>
 
                 <div class="relative z-10 space-y-2.5 my-2">
                   <div class="flex items-baseline gap-2.5">
-                    <h1 class="font-display text-[28px] sm:text-[32px] font-semibold text-white leading-none" data-split>${esc(author.name || "柳志锟")}</h1>
+                    <h1 class="font-display text-[28px] sm:text-[32px] font-semibold text-white leading-none">${esc(author.name || "柳志锟")}</h1>
                     <span class="font-mono-num text-xs tracking-[0.12em] text-white/35">K</span>
                   </div>
                   <div class="text-[13px] sm:text-[14px] font-medium tracking-[0.02em] text-white/90">
@@ -476,7 +521,7 @@
                 <div class="id-card-glare" aria-hidden="true"></div>
 
                 <div class="relative z-10 flex items-center justify-between gap-2">
-                  <span class="font-mono-num text-[11px] tracking-[0.14em] text-[#86868b]" data-decrypt>${esc(author.enName || "K · LIU ZHIKUN")}</span>
+                  <span class="font-mono-num text-[11px] tracking-[0.14em] text-[#86868b]">${esc(author.enName || "K · LIU ZHIKUN")}</span>
                   <span class="text-[11px] text-[#86868b] font-mono-num shrink-0" aria-hidden="true">⇄</span>
                 </div>
 
@@ -613,6 +658,7 @@
       pane.classList.toggle("is-left", idx < activeIdx);
       pane.classList.toggle("is-right", idx > activeIdx);
       pane.setAttribute("aria-hidden", idx === activeIdx ? "false" : "true");
+      pane.inert = idx !== activeIdx;
       if (instant) {
         void pane.offsetWidth;
         pane.classList.remove("is-no-transition");
@@ -632,7 +678,8 @@
     bindExhibitionInteractions();
     bindMeCardInteractions();
     syncPanePositions(true);
-    if (window.MotionBits && window.MotionBits.hydrate) {
+    syncDossier();
+    if (window.MotionBits && window.MotionBits.hydrate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       window.MotionBits.hydrate(stage);
     }
   }
@@ -642,6 +689,7 @@
     state.prevView = state.view;
     state.view = nextView;
     syncPanePositions(false);
+    storeLocation(true);
   }
 
   // ==================== SPOTLIGHT SEARCH (Cmd+K) ====================
@@ -660,7 +708,7 @@
       const kw = (q || "").trim().toLowerCase();
       const out = [];
       projects.forEach(p => {
-        const hay = [p.title, p.subtitle, p.year, p.location, (p.tags || []).join(" ")].join(" ").toLowerCase();
+        const hay = [p.title, p.subtitle, p.year, p.location, p.folio, p.category, (p.tags || []).join(" ")].join(" ").toLowerCase();
         if (!kw || hay.includes(kw)) {
           out.push({ title: p.title, sub: "专题网站", badge: `0${(p.folio || "1").replace(/^0/, "")}`, url: p.url });
         }
@@ -694,8 +742,9 @@
       `).join("");
     }
 
-    const open = () => { backdrop.classList.remove("is-closed"); input.value = ""; activeIdx = 0; items = build(""); render(); setTimeout(() => input.focus(), 40); };
-    const close = () => backdrop.classList.add("is-closed");
+    const open = () => { backdrop.inert = false; backdrop.classList.remove("is-closed"); input.value = ""; activeIdx = 0; items = build(""); render(); setTimeout(() => input.focus(), 40); };
+    const close = () => { backdrop.classList.add("is-closed"); backdrop.inert = true; openBtn?.focus({preventScroll:true}); };
+    backdrop.inert = true;
 
     if (openBtn) openBtn.addEventListener("click", open);
     if (closeBtn) closeBtn.addEventListener("click", close);
@@ -709,9 +758,20 @@
       }
       if (backdrop.classList.contains("is-closed")) return;
       if (e.key === "Escape") { e.preventDefault(); close(); }
+      else if (e.key === "Tab") {
+        const focusable = Array.from(backdrop.querySelectorAll("input,button,a[href]")).filter(el => !el.disabled);
+        if (focusable.length && ((e.shiftKey && document.activeElement === focusable[0]) || (!e.shiftKey && document.activeElement === focusable[focusable.length-1]))) {
+          e.preventDefault(); focusable[e.shiftKey ? focusable.length-1 : 0].focus();
+        }
+      }
       else if (e.key === "ArrowDown") { e.preventDefault(); activeIdx = (activeIdx + 1) % Math.max(1, items.length); render(); }
       else if (e.key === "ArrowUp") { e.preventDefault(); activeIdx = (activeIdx - 1 + Math.max(1, items.length)) % Math.max(1, items.length); render(); }
-      else if (e.key === "Enter" && items[activeIdx]) { e.preventDefault(); window.location.href = items[activeIdx].url; }
+      else if (e.key === "Enter" && e.target === input && items[activeIdx]) {
+        e.preventDefault(); const destination=items[activeIdx].url;
+        const p=projects.find(p=>p.url===destination);
+        if(p) try { sessionStorage.setItem("k_gallery_project",p.id); } catch(_) {}
+        window.location.href = destination;
+      }
     });
   }
 
@@ -952,18 +1012,7 @@
       const projectBtn = e.target.closest("[data-project-idx]");
       if (projectBtn) {
         const next = Number(projectBtn.dataset.projectIdx);
-        if (projects[next] && next !== state.activeProjectIdx) {
-          state.activeProjectIdx = next;
-          state.activeSlideIdx = 0;
-          const pane = document.getElementById("pane-gallery");
-          if (pane) {
-            pane.innerHTML = renderGalleryView("");
-            bindExhibitionInteractions();
-            if (window.MotionBits && window.MotionBits.hydrate) window.MotionBits.hydrate(pane);
-            const selected = pane.querySelector('[data-project-idx="' + next + '"]');
-            if (selected) selected.focus({ preventScroll: true });
-          }
-        }
+        activateProject(next, true, true);
         return;
       }
       const slideBtn = e.target.closest("[data-slide-idx]");
@@ -973,9 +1022,7 @@
       if (dossierToggle) {
         const id = dossierToggle.dataset.dossierToggle;
         state.openDossierId = state.openDossierId === id ? null : id;
-        document.querySelectorAll(".dossier-row").forEach(row => {
-          row.classList.toggle("is-open", row.dataset.dossierId === state.openDossierId);
-        });
+        syncDossier();
       }
     });
 
@@ -983,13 +1030,28 @@
       if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
       if (!document.getElementById("searchBackdrop").classList.contains("is-closed")) return;
       if (!document.getElementById("shareBackdrop").classList.contains("is-closed")) return;
-      if (state.view === "gallery") {
-        if (e.key === "ArrowRight") setActiveSlide(state.activeSlideIdx + 1);
-        else if (e.key === "ArrowLeft") setActiveSlide(state.activeSlideIdx - 1);
+      if (state.view === "gallery" && ["ArrowLeft","ArrowRight","Home","End"].includes(e.key)) {
+        const projectBtn = e.target.closest?.("[data-project-idx]");
+        if (projectBtn) {
+          e.preventDefault();
+          const n = projects.length;
+          const pos = e.key === "Home" ? 0 : e.key === "End" ? n-1 : (state.activeProjectIdx + (e.key === "ArrowRight" ? 1 : -1) + n)%n;
+          activateProject(pos,true,true);
+          return;
+        }
+        if (!e.target.closest?.("[data-slide-idx], [data-plate-idx]")) return;
+        const n = getProjectSlides(projects[state.activeProjectIdx]).length;
+        if (n < 2) return;
+        e.preventDefault();
+        setActiveSlide(e.key === "Home" ? 0 : e.key === "End" ? n-1 : state.activeSlideIdx + (e.key === "ArrowRight" ? 1 : -1));
+        document.querySelector('[data-slide-idx="'+state.activeSlideIdx+'"]')?.focus({preventScroll:true});
       }
     });
 
     document.addEventListener("click", (e) => {
+      const projectLink = e.target.closest("a[href]");
+      const p = projectLink && projects.find(p => p.url === projectLink.href);
+      if(p) try { sessionStorage.setItem("k_gallery_project",p.id); } catch(_) {}
       const link = e.target.closest('a[href^="./gallery.html"]');
       if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.defaultPrevented) return;
       if (window.CSS && CSS.supports && CSS.supports("view-transition-name: root")) return;
@@ -998,6 +1060,10 @@
       setTimeout(() => { window.location.href = link.href; }, 130);
     });
 
+    window.addEventListener("popstate", () => {
+      const loc = readLocation(); activateProject(loc.projectIdx,false,false);
+      state.view = loc.view; syncPanePositions(true);
+    });
     window.addEventListener("pageshow", () => {
       document.body.classList.remove("is-leaving");
       syncAllNavs();
@@ -1023,13 +1089,16 @@
     const footerAuthor = document.getElementById("footerAuthor");
     if (hdrName && author.name) hdrName.textContent = author.name;
     if (footerAuthor && author.name) footerAuthor.textContent = `K · ${author.name}`;
+    const loc = readLocation();
+    state.activeProjectIdx = loc.projectIdx; state.view = loc.view;
+    state.openDossierId = projects[loc.projectIdx]?.id || null;
     mountAllViews();
     initSpotlightSearch();
     initShareCardSheet();
     initEvents();
     if (window.MotionBits) {
       window.MotionBits.initThemeToggle("themeToggleBtn");
-      window.MotionBits.initClickSpark();
+      /* Artwork and navigation remain static; tactile buttons still support native presses. */
       window.MotionBits.hydrate(document);
     }
     setTimeout(preloadSlides, 300);
