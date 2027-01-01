@@ -88,9 +88,9 @@
           </div>
           <div class="px-0.5 space-y-1.5">
             <div class="flex items-center justify-between gap-2 text-[11px] font-mono-num ink-muted">
-              <span data-decrypt>${esc(d.spec || ("图版 " + d.index))}</span>
+              <span>${esc(d.spec || ("图版 " + d.index))}</span>
               <div class="flex items-center gap-2 shrink-0">
-                <span data-decrypt>${d.width && d.height ? `${d.width}×${d.height}` : "HD"}</span>
+                <span>${d.width && d.height ? `${d.width}×${d.height}` : "HD"}</span>
                 <span class="board-arrow ink-primary">↗</span>
               </div>
             </div>
@@ -104,7 +104,6 @@
 
   if (window.MotionBits) {
     window.MotionBits.initThemeToggle("themeToggleBtn");
-    window.MotionBits.initClickSpark();
     window.MotionBits.hydrate(document);
   }
 
@@ -217,11 +216,12 @@
     const token = ++hdLoadToken;
 
     const idxStr = `${String(activeIdx + 1).padStart(2, "0")} / ${String(drawings.length).padStart(2, "0")}`;
-    if (window.MotionBits && window.MotionBits.runDecrypt) {
-      window.MotionBits.runDecrypt(idxEl, idxStr);
-    } else {
-      idxEl.textContent = idxStr;
-    }
+    idxEl.textContent = idxStr;
+    try {
+      const url = new URL(window.location.href);
+      url.hash = encodeURIComponent(d.id);
+      if (url.href !== window.location.href) history.replaceState(history.state, "", url);
+    } catch (_) {}
     titleEl.textContent = d.title || "";
     miniImg.src = d.preview;
     resetCam(false);
@@ -276,6 +276,12 @@
     lightbox.inert = true;
     lightbox.setAttribute("aria-hidden","true");
     returnFocus = null;
+    try {
+      const url = new URL(window.location.href);
+      if (drawings.some(d => d.id === decodeURIComponent(url.hash.slice(1)))) {
+        url.hash = ""; history.replaceState(history.state, "", url);
+      }
+    } catch (_) {}
   }
 
   if (grid) {
@@ -433,10 +439,15 @@
     document.body.classList.remove("is-leaving");
   });
 
-  // Auto-open board if hash like #board-01 is present
-  const hashId = (window.location.hash || "").replace(/^#/, "");
-  if (hashId) {
+  // Deep links are also navigable within an already-open gallery.
+  function syncBoardHash() {
+    let hashId; try { hashId = decodeURIComponent(window.location.hash.slice(1)); } catch (_) { return; }
+    if (!hashId) { if (!lightbox.classList.contains("is-closed")) closeLightbox(); return; }
     const idx = drawings.findIndex(d => d.id === hashId);
-    if (idx >= 0) openLightbox(idx);
+    if (idx < 0) return;
+    if (lightbox.classList.contains("is-closed")) openLightbox(idx);
+    else if (idx !== activeIdx) loadBoard(idx);
   }
+  window.addEventListener("hashchange", syncBoardHash);
+  syncBoardHash();
 })();
