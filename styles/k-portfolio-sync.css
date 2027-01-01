@@ -40,11 +40,13 @@ html[data-theme="dark"]{
 .k-gallery #galSiteLinkMobile{min-height:var(--k-target,44px)}
 .k-gallery #dzLightbox button[disabled]{opacity:.35;cursor:default}
 @media(max-width:767px){
-  .k-portfolio nav[aria-label="移动端主导航"]{padding-inline:max(12px,env(safe-area-inset-left,0px)) max(12px,env(safe-area-inset-right,0px));bottom:calc(8px + var(--k-safe-bottom,0px))}
-  .k-portfolio #mobileSegWrap{width:min(100%,420px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:3px;gap:0;background:var(--dock-bg);box-shadow:var(--k-shadow,0 12px 36px -24px rgba(29,29,31,.22));border-color:var(--hairline)}
-  .k-portfolio #mobileSegWrap .seg-btn{min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;min-height:56px;padding:5px 8px 6px;font-size:11px;letter-spacing:.025em;line-height:1.1}
-  .k-portfolio #mobileSegWrap .seg-btn .k-icon{inline-size:19px;block-size:19px;flex-shrink:0}
-  .k-portfolio #mobileSegWrap .seg-slider{box-shadow:none}
+  .k-portfolio nav[aria-label="移动端主导航"]{padding-inline:max(12px,env(safe-area-inset-left,0px)) max(12px,env(safe-area-inset-right,0px));bottom:calc(20px + var(--k-safe-bottom,0px))}
+  /* Restore the compact text-only floating island and its original 44px controls. */
+  .k-portfolio #mobileSegWrap{width:auto;max-width:100%;display:inline-flex;align-items:center;padding:3px;gap:2px;background:rgba(255,255,255,.88);box-shadow:var(--shadow-dock);border-color:rgba(0,0,0,.07)}
+  html[data-theme="dark"] .k-portfolio #mobileSegWrap{background:rgba(22,22,25,.88);border-color:rgba(255,255,255,.09)}
+  .k-portfolio #mobileSegWrap .seg-btn{min-width:44px;min-height:44px;padding:6px 16px;font-size:13px;font-weight:500;white-space:nowrap;letter-spacing:normal;line-height:1.5}
+  .k-portfolio #mobileSegWrap .seg-btn.active{font-weight:600}
+  .k-portfolio #mobileSegWrap .seg-slider{box-shadow:0 2px 8px rgba(0,0,0,.14)}
   .k-portfolio .glass-header>div{padding-inline:14px;gap:8px}
   .k-portfolio .glass-header>div>div:last-child{gap:5px}
   .k-portfolio .modal-backdrop:not(.is-closed){padding-bottom:calc(12px + var(--k-safe-bottom,0px))}
