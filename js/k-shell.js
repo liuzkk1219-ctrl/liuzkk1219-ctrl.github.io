@@ -455,12 +455,15 @@
 
   function init(cfg) {
     currentConfig = cfg || {};
-    buildDrawer(currentConfig);
-    document.querySelectorAll("[data-k-drawer-open]").forEach((btn) => {
-      if (btn.dataset.kDrawerBound === "1") return;
-      btn.dataset.kDrawerBound = "1";
-      btn.addEventListener("click", () => openDrawer(btn));
-    });
+    const triggers = document.querySelectorAll("[data-k-drawer-open]");
+    if (currentConfig.drawer === true && triggers.length > 0) {
+      buildDrawer(currentConfig);
+      triggers.forEach((btn) => {
+        if (btn.dataset.kDrawerBound === "1") return;
+        btn.dataset.kDrawerBound = "1";
+        btn.addEventListener("click", () => openDrawer(btn));
+      });
+    }
     if (currentConfig.sheets) {
       enhanceBottomSheets(currentConfig.sheets);
     }

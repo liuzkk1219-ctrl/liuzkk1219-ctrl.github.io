@@ -13,20 +13,20 @@
   --k-ink: #1d1d1f;
   --k-ink-2: #515154;
   --k-muted: #6e6e73;
-  --k-line: rgba(29, 29, 31, 0.09);
-  --k-line-strong: rgba(29, 29, 31, 0.18);
-  --k-card-radius: 20px;
+  --k-line: rgba(29, 29, 31, 0.065);
+  --k-line-strong: rgba(29, 29, 31, 0.14);
+  --k-card-radius: 18px;
   --k-pill-radius: 999px;
   --k-target: 44px;
   --k-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --k-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --k-press-duration: 150ms;
-  --k-header: rgba(245, 245, 247, 0.84);
-  --k-dock: rgba(255, 255, 255, 0.90);
+  --k-header: rgba(245, 245, 247, 0.86);
+  --k-dock: rgba(255, 255, 255, 0.92);
   --k-drawer-bg: rgba(250, 250, 252, 0.97);
   --k-safe-bottom: env(safe-area-inset-bottom, 0px);
-  --k-shadow: 0 10px 30px -20px rgba(29, 29, 31, 0.18), 0 1px 3px rgba(29, 29, 31, 0.04);
-  --k-dock-shadow: 0 12px 32px -10px rgba(29, 29, 31, 0.18), 0 1px 6px rgba(29, 29, 31, 0.06);
+  --k-shadow: 0 6px 22px -18px rgba(29, 29, 31, 0.16), 0 1px 2px rgba(29, 29, 31, 0.03);
+  --k-dock-shadow: 0 10px 28px -12px rgba(29, 29, 31, 0.14), 0 1px 4px rgba(29, 29, 31, 0.05);
 }
 
 /* Soft Graphite Darkroom (ChatGPT × Apple Dark Graphite) */
@@ -38,13 +38,13 @@ html[data-theme="dark"] {
   --k-ink: #f2f2f5;
   --k-ink-2: #b4b4bc;
   --k-muted: #8e8e96;
-  --k-line: rgba(255, 255, 255, 0.09);
-  --k-line-strong: rgba(255, 255, 255, 0.18);
-  --k-header: rgba(15, 15, 17, 0.82);
-  --k-dock: rgba(28, 28, 32, 0.90);
+  --k-line: rgba(255, 255, 255, 0.075);
+  --k-line-strong: rgba(255, 255, 255, 0.15);
+  --k-header: rgba(15, 15, 17, 0.84);
+  --k-dock: rgba(26, 26, 30, 0.92);
   --k-drawer-bg: rgba(20, 20, 23, 0.97);
-  --k-shadow: 0 14px 36px -18px rgba(0, 0, 0, 0.56);
-  --k-dock-shadow: 0 16px 38px -10px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --k-shadow: 0 10px 28px -18px rgba(0, 0, 0, 0.48);
+  --k-dock-shadow: 0 14px 32px -12px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.07);
 }
 
 /* ==================== CORE PRIMITIVES ==================== */

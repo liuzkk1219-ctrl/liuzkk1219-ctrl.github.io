@@ -23,26 +23,21 @@
   <link rel="stylesheet" href="./styles/tailwind.min.css?v=20261230d" />
   <link rel="stylesheet" href="./styles/hub.css?v=20261230e" />
   <link rel="stylesheet" href="./styles/portfolio-polish.css?v=r220editorial" />
-  <link rel="stylesheet" href="./styles/k-system.css?v=20270101-k4" />
-  <link rel="stylesheet" href="./styles/k-portfolio-sync.css?v=20270101-k5" />
+  <link rel="stylesheet" href="./styles/k-system.css?v=20270101-k8" />
+  <link rel="stylesheet" href="./styles/k-portfolio-sync.css?v=20270101-k8" />
 </head>
 <body class="k-portfolio min-h-[100dvh] flex flex-col">
 
-  <!-- Minimal Apple × ChatGPT Translucent Top Header -->
+  <!-- Minimal Apple Translucent Top Header -->
   <header class="sticky top-0 z-40 glass-header">
     <div class="w-full max-w-[1520px] mx-auto px-5 sm:px-8 lg:px-14 h-16 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2 shrink-0 min-w-0">
-        <button type="button" class="k-menu-btn" data-k-drawer-open aria-label="打开全站导航抽屉" title="导航菜单">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16M4 15.5h10"/></svg>
-        </button>
-        <a href="./" class="brand-link pressable flex items-center gap-2.5 shrink-0 min-w-0" aria-label="K · 柳志锟作品集">
-          <img src="./assets/logo-k.svg" alt="K Logo" class="app-logo-mark w-9 h-9 rounded-[10px] shrink-0" />
-          <div class="leading-tight min-w-0">
-            <div id="hdrName" class="font-display font-semibold text-[14px] sm:text-[15px] ink-primary truncate">柳志锟 · 作品集</div>
-            <div class="text-[11px] ink-muted hidden sm:block">K PORTFOLIO</div>
-          </div>
-        </a>
-      </div>
+      <a href="./" class="brand-link pressable flex items-center gap-2.5 shrink-0 min-w-0" aria-label="K · 柳志锟作品集">
+        <img src="./assets/logo-k.svg" alt="K Logo" class="app-logo-mark w-9 h-9 rounded-[10px] shrink-0" />
+        <div class="leading-tight min-w-0">
+          <div id="hdrName" class="font-display font-semibold text-[14px] sm:text-[15px] ink-primary truncate">柳志锟 · 作品集</div>
+          <div class="text-[11px] ink-muted hidden sm:block">K PORTFOLIO</div>
+        </div>
+      </a>
 
       <!-- Desktop Center 3-Tab Gliding Switch -->
       <div id="desktopSegWrap" class="hidden md:inline-flex seg-wrap has-slider shrink-0" role="tablist" aria-label="页面切换">
@@ -52,16 +47,16 @@
         <button type="button" data-view="me" class="seg-btn" role="tab" aria-selected="false">我</button>
       </div>
 
-      <!-- Right Minimal Utilities (Unified 3-button silhouette on mobile) -->
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button id="themeToggleBtn" type="button" data-magnet class="pressable btn-ghost w-10 h-10 rounded-full flex items-center justify-center cursor-pointer" aria-label="切换暗房展墙" title="暗房展墙">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.2 14.4A8.2 8.2 0 1 1 9.6 3.8a6.4 6.4 0 0 0 10.6 10.6Z"/></svg>
+      <!-- Right Minimal Utilities (Mobile: Theme + Share only; Desktop: Theme + Search + Share) -->
+      <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+        <button id="themeToggleBtn" type="button" data-magnet class="pressable hub-ghost-icon w-10 h-10 rounded-full flex items-center justify-center cursor-pointer" aria-label="切换暗房展墙" title="暗房展墙">
+          <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.2 14.4A8.2 8.2 0 1 1 9.6 3.8a6.4 6.4 0 0 0 10.6 10.6Z"/></svg>
         </button>
-        <button id="openSearchBtn" type="button" data-magnet class="pressable btn-ghost w-10 h-10 rounded-full flex items-center justify-center cursor-pointer" aria-label="快速搜索 (⌘K)" title="搜索 (⌘K)">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <button id="openSearchBtn" type="button" data-magnet class="pressable hub-ghost-icon hidden md:flex w-10 h-10 rounded-full items-center justify-center cursor-pointer" aria-label="快速搜索 (⌘K)" title="搜索 (⌘K)">
+          <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
         </button>
         <button id="shareHubBtn" type="button" data-magnet class="pressable btn-primary hub-share-btn px-4 py-2 rounded-full text-xs sm:text-[13px] font-medium whitespace-nowrap cursor-pointer inline-flex items-center justify-center gap-1.5" aria-label="分享个人贺卡" title="分享个人贺卡">
-          <svg class="hub-share-icon w-4 h-4 md:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+          <svg class="hub-share-icon w-[18px] h-[18px] md:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
           <span class="hub-share-label">分享</span>
         </button>
       </div>
@@ -182,7 +177,7 @@
 
   <script src="./data/projects.config.js?v=20261231a"></script>
   <script src="./js/motion-bits.js?v=20261230d"></script>
-  <script src="./js/k-shell.js?v=20270101-k4"></script>
+  <script src="./js/k-shell.js?v=20270101-k8"></script>
   <script src="./js/hub.js?v=20270101-k5"></script>
 </body>
 </html>
