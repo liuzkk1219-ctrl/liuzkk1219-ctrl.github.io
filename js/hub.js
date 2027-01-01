@@ -1143,6 +1143,28 @@
       /* Artwork and navigation remain static; tactile buttons still support native presses. */
       window.MotionBits.hydrate(document);
     }
+    if (window.KShell) {
+      window.KShell.init({
+        siteId: "portfolio",
+        logoSrc: "./assets/logo-k.svg",
+        searchPlaceholder: "搜索作品或图纸…",
+        sectionGroupTitle: "作品集视图",
+        getSections: () => [
+          { id: "gallery", label: "作品展示", meta: "01" },
+          { id: "index", label: "项目索引", meta: "02" },
+          { id: "me", label: "关于 · 名片", meta: "03" }
+        ],
+        getActiveSection: () => state.view,
+        onSelectSection: (id) => switchView(id),
+        onSearch: () => document.getElementById("openSearchBtn")?.click(),
+        onShare: () => document.getElementById("shareHubBtn")?.click(),
+        onToggleTheme: () => document.getElementById("themeToggleBtn")?.click(),
+        sheets: [
+          { backdrop: "#searchBackdrop", box: ".modal-box", onClose: () => document.getElementById("closeSearchBtn")?.click() },
+          { backdrop: "#shareBackdrop", box: ".modal-box", onClose: () => document.getElementById("closeShareBtn")?.click() }
+        ]
+      });
+    }
     setTimeout(preloadSlides, 300);
   }
 

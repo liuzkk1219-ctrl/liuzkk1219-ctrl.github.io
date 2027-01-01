@@ -18,26 +18,31 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <title>K · 柳志锟作品集</title>
   <script>
-    (function(){try{var t=localStorage.getItem("k_gallery_theme");if(t==="dark"){document.documentElement.dataset.theme="dark";var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#000000");}}catch(e){}})();
+    (function(){try{var t=localStorage.getItem("k_gallery_theme");if(t==="dark"){document.documentElement.dataset.theme="dark";var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#0f0f11");}}catch(e){}})();
   </script>
   <link rel="stylesheet" href="./styles/tailwind.min.css?v=20261230d" />
   <link rel="stylesheet" href="./styles/hub.css?v=20261230e" />
   <link rel="stylesheet" href="./styles/portfolio-polish.css?v=r220editorial" />
-  <link rel="stylesheet" href="./styles/k-system.css?v=20270101-r1" />
-  <link rel="stylesheet" href="./styles/k-portfolio-sync.css?v=20270101-r3" />
+  <link rel="stylesheet" href="./styles/k-system.css?v=20270101-k4" />
+  <link rel="stylesheet" href="./styles/k-portfolio-sync.css?v=20270101-k4" />
 </head>
 <body class="k-portfolio min-h-[100dvh] flex flex-col">
 
-  <!-- Minimal Apple Translucent Top Header -->
+  <!-- Minimal Apple × ChatGPT Translucent Top Header -->
   <header class="sticky top-0 z-40 glass-header">
     <div class="w-full max-w-[1520px] mx-auto px-5 sm:px-8 lg:px-14 h-16 flex items-center justify-between gap-3">
-      <a href="./" class="brand-link pressable flex items-center gap-2.5 shrink-0" aria-label="K · 柳志锟作品集">
-        <img src="./assets/logo-k.svg" alt="K Logo" class="app-logo-mark w-9 h-9 rounded-[10px]" />
-        <div class="leading-tight hidden sm:block">
-          <div id="hdrName" class="font-display font-semibold text-[15px] ink-primary">柳志锟</div>
-          <div class="text-[11px] ink-muted">作品集</div>
-        </div>
-      </a>
+      <div class="flex items-center gap-2 shrink-0 min-w-0">
+        <button type="button" class="k-menu-btn" data-k-drawer-open aria-label="打开全站导航抽屉" title="导航菜单">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16M4 15.5h10"/></svg>
+        </button>
+        <a href="./" class="brand-link pressable flex items-center gap-2.5 shrink-0" aria-label="K · 柳志锟作品集">
+          <img src="./assets/logo-k.svg" alt="K Logo" class="app-logo-mark w-9 h-9 rounded-[10px]" />
+          <div class="leading-tight hidden sm:block">
+            <div id="hdrName" class="font-display font-semibold text-[15px] ink-primary">柳志锟</div>
+            <div class="text-[11px] ink-muted">作品集</div>
+          </div>
+        </a>
+      </div>
 
       <!-- Desktop Center 3-Tab Gliding Switch -->
       <div id="desktopSegWrap" class="hidden md:inline-flex seg-wrap has-slider shrink-0" role="tablist" aria-label="页面切换">
@@ -176,6 +181,7 @@
 
   <script src="./data/projects.config.js?v=20261231a"></script>
   <script src="./js/motion-bits.js?v=20261230d"></script>
-  <script src="./js/hub.js?v=20270101-r1"></script>
+  <script src="./js/k-shell.js?v=20270101-k4"></script>
+  <script src="./js/hub.js?v=20270101-k4"></script>
 </body>
 </html>

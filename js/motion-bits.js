@@ -236,7 +236,7 @@
     const isDark = theme === "dark";
     document.documentElement.dataset.theme = isDark ? "dark" : "light";
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", isDark ? "#0b0b0d" : "#f5f5f7");
+    if (meta) meta.setAttribute("content", isDark ? "#0f0f11" : "#f5f5f7");
     try { localStorage.setItem(THEME_KEY, isDark ? "dark" : "light"); } catch (_) {}
   }
 
