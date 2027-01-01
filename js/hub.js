@@ -1129,7 +1129,7 @@
   function boot() {
     const hdrName = document.getElementById("hdrName");
     const footerAuthor = document.getElementById("footerAuthor");
-    if (hdrName && author.name) hdrName.textContent = author.name;
+    if (hdrName && author.name) hdrName.textContent = `${author.name} · 作品集`;
     if (footerAuthor && author.name) footerAuthor.textContent = `K · ${author.name}`;
     const loc = readLocation();
     state.activeProjectIdx = loc.projectIdx; state.view = loc.view;
