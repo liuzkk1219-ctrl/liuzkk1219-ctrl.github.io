@@ -1,0 +1,76 @@
+/* Portfolio + drawing gallery: scoped use of the K system. */
+:root{
+  --bg-canvas:var(--k-bg,#f5f5f7);
+  --surface:var(--k-paper,#fff);
+  --ink:var(--k-ink,#1d1d1f);
+  --ink-muted:var(--k-muted,#6e6e73);
+  --hairline:var(--k-line,rgba(29,29,31,.10));
+  --dock-bg:var(--k-dock,rgba(255,255,255,.93));
+}
+html[data-theme="dark"]{
+  --bg-canvas:var(--k-bg,#000);
+  --surface:var(--k-paper,#141416);
+  --ink:var(--k-ink,#f5f5f7);
+  --ink-muted:var(--k-muted,#a1a1a6);
+  --hairline:var(--k-line,rgba(255,255,255,.13));
+  --dock-bg:var(--k-dock,rgba(20,20,22,.93));
+}
+.k-portfolio .glass-header,.k-gallery .glass-header{padding-top:env(safe-area-inset-top,0px)}
+.k-portfolio .pressable:active,.k-portfolio .pressable.is-pressed,.k-gallery .pressable:active{transform:scale(.97)!important}
+.k-portfolio .plate-card,.k-gallery .board-frame{border-radius:var(--k-card-radius,20px);border-color:var(--k-line,rgba(29,29,31,.10));box-shadow:var(--k-shadow)}
+.k-portfolio .modal-box{border-radius:var(--k-card-radius,20px)}
+.k-portfolio #desktopSegWrap,.k-portfolio #mobileSegWrap,.k-gallery .dz-glass.rounded-full{border-radius:var(--k-pill-radius,999px)}
+.k-portfolio #mobileSegWrap .seg-btn,.k-portfolio #desktopSegWrap .seg-btn,.k-gallery header a,.k-gallery header button,.k-gallery #dzLightbox button{min-height:var(--k-target,44px);min-width:var(--k-target,44px)}
+.k-gallery .board-card:focus-visible,.k-gallery button:focus-visible,.k-gallery a:focus-visible,.k-portfolio [data-view]:focus-visible{outline:2px solid var(--k-ink,#1d1d1f);outline-offset:3px}
+.k-gallery #dzLightbox.is-closed{visibility:hidden}
+.k-gallery #dzLightbox:not(.is-closed){visibility:visible}
+.k-gallery .board-card img{object-fit:contain}
+.k-gallery #dzLightbox{height:100dvh}
+.k-gallery #dzLightbox>div:first-child{padding-top:max(12px,env(safe-area-inset-top,0px))}
+.k-gallery .k-viewer-controls{padding-bottom:calc(16px + var(--k-safe-bottom,0px))}
+.k-gallery #dzStage{min-height:0}
+.k-gallery #dzImg{max-height:calc(100% - 8px);max-width:calc(100vw - 32px);object-fit:contain}
+.k-gallery #dzTransform{width:100%;height:100%;max-height:100%;max-width:100%}
+.k-gallery .board-card .board-frame{aspect-ratio:var(--board-aspect,1/1.414)}
+.k-gallery .board-card{min-width:0}
+.k-gallery .board-card h2{line-height:1.35;text-wrap:balance}
+.k-gallery .board-card p{line-height:1.7;font-size:13px}
+.k-gallery #galTitle{letter-spacing:-.035em;text-wrap:balance}
+.k-gallery #galSubtitle{max-width:55ch;line-height:1.7}
+.k-gallery #galSiteLinkMobile{min-height:var(--k-target,44px)}
+.k-gallery #dzLightbox button[disabled]{opacity:.35;cursor:default}
+@media(max-width:767px){
+  .k-portfolio nav[aria-label="移动端主导航"]{padding-inline:max(12px,env(safe-area-inset-left,0px)) max(12px,env(safe-area-inset-right,0px));bottom:calc(8px + var(--k-safe-bottom,0px))}
+  .k-portfolio #mobileSegWrap{width:min(100%,420px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:3px;gap:0;background:var(--dock-bg);box-shadow:var(--k-shadow,0 12px 36px -24px rgba(29,29,31,.22));border-color:var(--hairline)}
+  .k-portfolio #mobileSegWrap .seg-btn{min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;min-height:56px;padding:5px 8px 6px;font-size:11px;letter-spacing:.025em;line-height:1.1}
+  .k-portfolio #mobileSegWrap .seg-btn .k-icon{inline-size:19px;block-size:19px;flex-shrink:0}
+  .k-portfolio #mobileSegWrap .seg-slider{box-shadow:none}
+  .k-portfolio .glass-header>div{padding-inline:14px;gap:8px}
+  .k-portfolio .glass-header>div>div:last-child{gap:5px}
+  .k-portfolio .modal-backdrop:not(.is-closed){padding-bottom:calc(12px + var(--k-safe-bottom,0px))}
+  .k-gallery .glass-header>div{padding-inline:14px;gap:8px}
+  .k-gallery .glass-header>div>div:last-child{gap:5px}
+  .k-gallery #galHeaderTitle{font-size:12px}
+  .k-gallery #dzMinimap{bottom:16px}
+  .k-gallery #dzImg{max-width:calc(100vw - 20px)}
+  .k-gallery #boardsGrid{gap:24px}
+  .k-gallery .k-viewer-controls{padding-inline:8px}
+  .k-gallery .k-viewer-controls>.dz-glass{padding-inline:4px;gap:2px;box-shadow:var(--k-shadow)}
+  .k-gallery #dzLightbox button{font-size:12px}
+  .k-gallery #dzLightbox #dzZoomResetBtn{padding-inline:5px}
+  .k-gallery #dzLightbox #dzDetailBtn{padding-inline:6px}
+}
+@media(max-width:380px){
+  .k-gallery .glass-header .brand-link>span{display:none}
+  .k-gallery #dzLightbox>div:first-child{padding-inline:8px;gap:4px}
+  .k-gallery #dzLightbox>div:first-child>div:last-child{gap:4px}
+  .k-gallery #dzLightbox #dzWallToggleBtn{padding-inline:8px;font-size:11px}
+  .k-gallery .k-viewer-controls>.dz-glass{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));width:100%;max-width:345px}
+  .k-gallery .k-viewer-controls>.dz-glass>div{display:none}
+  .k-gallery .k-viewer-controls>.dz-glass>button{min-width:0;width:100%;min-height:44px;padding-inline:2px}
+  .k-gallery #dzLightbox #dzDetailBtn{font-size:10px;padding:2px;white-space:normal;line-height:1.2}
+}
+@media(prefers-reduced-motion:reduce){
+  .k-portfolio .seg-slider,.k-gallery #dzLightbox,.k-gallery #dzTransform,.k-gallery .board-frame{transition:none!important}
+  .k-portfolio .pressable:active,.k-gallery .pressable:active{transform:none!important}
+}

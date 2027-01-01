@@ -146,14 +146,16 @@
       pointer-events: none;
     }
   </style>
+  <link rel="stylesheet" href="./styles/k-system.css?v=20270101-r1" />
+  <link rel="stylesheet" href="./styles/k-portfolio-sync.css?v=20270101-r1" />
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="k-gallery min-h-screen flex flex-col">
 
   <!-- Full-Width Sticky Translucent Header -->
   <header class="sticky top-0 z-40 glass-header">
     <div class="w-full max-w-[1520px] mx-auto px-5 sm:px-8 lg:px-14 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <a href="./" class="brand-link pressable inline-flex items-center gap-2 shrink-0" aria-label="返回作品集">
+        <a id="galHomeLink" href="./" class="brand-link pressable inline-flex items-center gap-2 shrink-0" aria-label="返回作品集">
           <img src="./assets/logo-k.svg" alt="K Logo" class="app-logo-mark w-8 h-8 rounded-[9px]" />
           <span class="text-xs font-medium ink-secondary hover:opacity-100">← 返回</span>
         </a>
@@ -208,7 +210,7 @@
   </footer>
 
   <!-- Fullscreen Precision Deep-Zoom Lightbox -->
-  <div id="dzLightbox" class="is-closed" role="dialog" aria-modal="true" aria-label="高清图纸查看器">
+  <div id="dzLightbox" inert aria-hidden="true" class="is-closed" role="dialog" aria-modal="true" aria-label="高清图纸查看器">
     <div class="relative z-20 px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
       <div class="min-w-0 flex items-center gap-2.5">
         <span id="dzBoardIndex" class="font-mono-num text-[11px] px-2.5 py-1 rounded-full dz-glass shrink-0">01 / 02</span>
@@ -239,7 +241,7 @@
       </div>
     </div>
 
-    <div class="relative z-20 px-4 pb-5 pt-2 flex items-center justify-center">
+    <div class="relative z-20 px-4 pb-5 pt-2 flex items-center justify-center k-viewer-controls">
       <div class="dz-glass rounded-full px-2.5 py-1.5 flex items-center gap-1 sm:gap-1.5 shadow-2xl">
         <button id="dzPrevBtn" type="button" class="pressable w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center text-xs cursor-pointer" aria-label="上一张图纸">←</button>
         <div class="h-4 w-px bg-current opacity-15 mx-0.5"></div>
@@ -258,6 +260,6 @@
 
   <script src="./data/projects.config.js?v=20261230d"></script>
   <script src="./js/motion-bits.js?v=20261230d"></script>
-  <script src="./js/gallery.js?v=20261230d"></script>
+  <script src="./js/gallery.js?v=20270101-r1"></script>
 </body>
 </html>

@@ -65,6 +65,9 @@
     set("galTitle", `${project.title}`);
     set("galSubtitle", project.subtitle || "");
     set("galFooterAuthor", [author.name, author.school].filter(Boolean).join(" · "));
+    const home = document.getElementById("galHomeLink");
+    if (home) home.href = "./?project="+encodeURIComponent(project.id)+"#gallery";
+    try { sessionStorage.setItem("k_gallery_project", project.id); } catch (_) {}
 
     ["galSiteLink", "galSiteLinkMobile"].forEach(id => {
       const a = document.getElementById(id);
@@ -80,8 +83,8 @@
     } else {
       grid.innerHTML = drawings.map((d, i) => `
         <article class="board-card flex flex-col gap-3.5 cursor-pointer group" data-board-idx="${i}" tabindex="0" role="button" aria-label="高清查看 ${esc(d.title)}">
-          <div class="board-frame shimmer-bg aspect-[1/1.414]">
-            <img src="${esc(d.preview)}" alt="${esc(d.title)}" loading="eager" decoding="async" class="w-full h-full object-cover transition-opacity duration-300 opacity-0" onload="this.classList.remove('opacity-0'); this.parentElement.classList.remove('shimmer-bg');" />
+          <div class="board-frame shimmer-bg" style="--board-aspect:${Number(d.width)>0&&Number(d.height)>0?Number(d.width)+'/'+Number(d.height):'1/1.414'}">
+            <img src="${esc(d.preview)}" alt="${esc(d.title)}" loading="${i===0 ? 'eager' : 'lazy'}" decoding="async" class="w-full h-full object-contain transition-opacity duration-300 opacity-0" onload="this.classList.remove('opacity-0'); this.parentElement.classList.remove('shimmer-bg');" />
           </div>
           <div class="px-0.5 space-y-1.5">
             <div class="flex items-center justify-between gap-2 text-[11px] font-mono-num ink-muted">
@@ -119,6 +122,7 @@
   const zoomResetBtn = document.getElementById("dzZoomResetBtn");
   const wallToggleBtn = document.getElementById("dzWallToggleBtn");
 
+  let returnFocus = null;
   let activeIdx = 0;
   let hdLoadToken = 0;
   const hdCache = new Map();
@@ -230,7 +234,7 @@
 
     // Show fast preview immediately (0ms wait), then seamlessly upgrade to 3400px HD
     dzImg.src = d.preview;
-    hdBadge.textContent = "HD LOADING…";
+    hdBadge.textContent = "高清加载中…";
 
     const hi = new Image();
     hi.decoding = "async";
@@ -246,20 +250,32 @@
     };
     hi.onerror = () => {
       if (token !== hdLoadToken) return;
-      hdBadge.textContent = "PREVIEW";
+      hdBadge.textContent = "预览图";
     };
     hi.src = d.hd;
   }
 
   function openLightbox(index) {
+    if (!drawings.length) return;
+    if (lightbox.classList.contains("is-closed")) {
+      const card = grid?.querySelector('[data-board-idx="'+index+'"]');
+      returnFocus = card || document.getElementById("galHomeLink");
+    }
+    lightbox.inert = false;
+    lightbox.setAttribute("aria-hidden","false");
     lightbox.classList.remove("is-closed");
     document.body.style.overflow = "hidden";
     loadBoard(index);
+    document.getElementById("dzCloseBtn")?.focus({preventScroll:true});
   }
 
   function closeLightbox() {
     lightbox.classList.add("is-closed");
     document.body.style.overflow = "";
+    (returnFocus?.isConnected ? returnFocus : document.getElementById("galHomeLink"))?.focus({preventScroll:true});
+    lightbox.inert = true;
+    lightbox.setAttribute("aria-hidden","true");
+    returnFocus = null;
   }
 
   if (grid) {
@@ -382,7 +398,13 @@
 
   document.addEventListener("keydown", (e) => {
     if (lightbox.classList.contains("is-closed")) return;
-    if (e.key === "Escape") closeLightbox();
+    if (e.key === "Escape") { e.preventDefault(); closeLightbox(); }
+    else if (e.key === "Tab") {
+      const controls = [...lightbox.querySelectorAll("button:not([disabled])")].filter(el=>el.getClientRects().length);
+      if (controls.length && (e.shiftKey ? document.activeElement===controls[0] || !lightbox.contains(document.activeElement) : document.activeElement===controls[controls.length-1] || !lightbox.contains(document.activeElement))) {
+        e.preventDefault(); controls[e.shiftKey?controls.length-1:0].focus();
+      }
+    }
     else if (e.key === "ArrowLeft") loadBoard(activeIdx - 1);
     else if (e.key === "ArrowRight") loadBoard(activeIdx + 1);
     else if (e.key === "+" || e.key === "=") zoomBy(1.3, null, null, true);
@@ -399,7 +421,7 @@
 
   // Symmetric smooth return to hub on browsers without MPA View Transitions + bfcache restore
   document.addEventListener("click", (e) => {
-    const link = e.target.closest('a[href="./"]');
+    const link = e.target.closest('#galHomeLink');
     if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.defaultPrevented) return;
     if (window.CSS && CSS.supports && CSS.supports("view-transition-name: root")) return;
     e.preventDefault();

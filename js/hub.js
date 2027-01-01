@@ -150,6 +150,7 @@
       const act = btn.dataset.view === state.view;
       btn.classList.toggle("active", act);
       btn.setAttribute("aria-selected", act ? "true" : "false");
+      btn.tabIndex = act ? 0 : -1;
     });
     requestAnimationFrame(() => {
       syncSegSlider("desktopSegWrap", "desktopSegSlider");
@@ -742,9 +743,9 @@
       `).join("");
     }
 
-    const open = () => { backdrop.inert = false; backdrop.classList.remove("is-closed"); input.value = ""; activeIdx = 0; items = build(""); render(); setTimeout(() => input.focus(), 40); };
-    const close = () => { backdrop.classList.add("is-closed"); backdrop.inert = true; openBtn?.focus({preventScroll:true}); };
-    backdrop.inert = true;
+    const open = () => { backdrop.inert = false; backdrop.setAttribute("aria-hidden","false"); backdrop.classList.remove("is-closed"); input.value = ""; activeIdx = 0; items = build(""); render(); setTimeout(() => input.focus(), 40); };
+    const close = () => { backdrop.classList.add("is-closed"); openBtn?.focus({preventScroll:true}); backdrop.inert = true; backdrop.setAttribute("aria-hidden","true"); };
+    backdrop.inert = true; backdrop.setAttribute("aria-hidden","true");
 
     if (openBtn) openBtn.addEventListener("click", open);
     if (closeBtn) closeBtn.addEventListener("click", close);
@@ -1034,6 +1035,19 @@
   function initEvents() {
     document.querySelectorAll("[data-view]").forEach(btn => {
       btn.addEventListener("click", () => switchView(btn.dataset.view));
+    });
+
+    ["desktopSegWrap","mobileSegWrap"].forEach(id => {
+      const group = document.getElementById(id);
+      group?.addEventListener("keydown", e => {
+        if (!e.target.closest("[data-view]") || !["ArrowLeft","ArrowRight","Home","End"].includes(e.key)) return;
+        e.preventDefault(); e.stopPropagation();
+        const current = VIEWS.indexOf(state.view);
+        const next = e.key === "Home" ? 0 : e.key === "End" ? VIEWS.length-1 :
+          (current + (e.key === "ArrowRight" ? 1 : -1) + VIEWS.length)%VIEWS.length;
+        switchView(VIEWS[next]);
+        group.querySelector('[data-view="'+VIEWS[next]+'"]')?.focus({preventScroll:true});
+      });
     });
 
     document.getElementById("viewStage").addEventListener("click", (e) => {
